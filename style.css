@@ -525,3 +525,14 @@ button { font-family: inherit; cursor: pointer; }
 .blank-page { display: flex; align-items: center; justify-content: center; }
 .blank-page p { color: #bbb; font-size: 12pt; border: 2px dashed #ddd; border-radius: 10px; padding: 10px 18px; }
 @media print { .blank-page p { display: none; } }
+
+/* 🔊 발음 듣기 */
+.flashcard { position: relative; }
+.speak-btn {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--bg-mid); background: var(--bg-light); font-size: 20px; line-height: 1;
+}
+.speak-btn:active { background: var(--bg-mid); }
+.qw-say { align-self: flex-end; font-size: 15px; margin-top: -4px; padding: 2px 4px; border-radius: 8px; background: #fff; }
+.say-inline { border: none; background: none; font-size: 15px; padding: 0 2px; vertical-align: -1px; }
+.no-speak .speak-btn, .no-speak .say { display: none !important; }

@@ -3,6 +3,27 @@ const $ = (id) => document.getElementById(id);
 const DAYS = [...new Set(WORDS.map((w) => w[0]))].sort((a, b) => a - b);
 const dayLabel = (d) => 'Day ' + String(d).padStart(2, '0');
 
+/* 🔊 발음 듣기: 휴대폰에 들어 있는 읽어주기 기능(무료)을 쓴다 */
+const CAN_SPEAK = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+if (!CAN_SPEAK) document.documentElement.classList.add('no-speak'); // 지원 안 하면 🔊 버튼을 숨긴다
+// 읽기 좋게 다듬기: ⓝ·ⓥ-ing·~ 같은 기호와 [ ] 안 대체어는 빼고, ( )는 괄호만 뺀다
+function sayText(t) {
+  return String(t).split('=')[0]
+    .replace(/\[[^\]]*\]/g, ' ').replace(/[ⓐ-ⓩ](-ing)?/g, ' ').replace(/[~…]|\.\.\./g, ' ')
+    .replace(/[()]/g, ' ').replace(/\//g, ', ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+}
+function speak(text) {
+  if (!CAN_SPEAK) return;
+  const u = new SpeechSynthesisUtterance(sayText(text));
+  u.lang = 'en-US';
+  u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((x) => /^en(-|_)US/i.test(x.lang)) ||
+            speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -196,6 +217,7 @@ function mark(kind) {
 }
 
 $('flashcard').addEventListener('click', reveal);
+$('speakBtn').addEventListener('click', (e) => { e.stopPropagation(); speak(quiz.words[quiz.i][1]); });
 $('undoBtn').addEventListener('click', undoMark);
 document.querySelectorAll('.mark').forEach((b) =>
   b.addEventListener('click', () => mark(b.dataset.mark))

@@ -43,7 +43,7 @@ function renderQuick() {
     const k = wkey(w), on = qs.picked.has(k);
     return `<button type="button" class="qw ${on ? 'on' : ''}" data-k="${escH(k)}">
       <span class="qw-en">${escH(w[1])}</span>
-      ${on ? `<span class="qw-ko">${escH(w[2])}</span>` : ''}</button>`;
+      ${on ? `<span class="qw-ko">${escH(w[2])}</span><span class="qw-say say" data-say="${escH(w[1])}">🔊</span>` : ''}</button>`;
   }).join('');
   fitWords();
   $('quickCount').innerHTML = `이 Day에서 고른 단어 <b>${dayPicked}</b>개 · 지금까지 <b>${qs.picked.size}</b>개`;
@@ -64,6 +64,8 @@ function fitWords() {
 
 // 단어 누르기: 오답 노트에 담기 / 빼기
 $('quickGrid').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-say]');
+  if (s) { speak(s.dataset.say); return; } // 🔊는 소리만 (선택은 그대로)
   const b = e.target.closest('.qw');
   if (!b) return;
   const p = me();

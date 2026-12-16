@@ -334,7 +334,7 @@ function renderNotePage(fresh) {
           ${by.get(d).map((r) => `<tr>
             <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
               <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
-            <td class="en">${escH(r.w[1])}${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔ ${r.ok}번 연속 맞힘</span>` : ''}</td>
+            <td class="en">${escH(r.w[1])} <button type="button" class="say say-inline" data-say="${escH(r.w[1])}" aria-label="발음 듣기">🔊</button>${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔ ${r.ok}번 연속 맞힘</span>` : ''}</td>
             <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
         </tbody></table>` : ''}`;
       }).join('')}
@@ -352,6 +352,8 @@ function rerenderNote() {
 }
 
 $('notePage').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-say]');
+  if (s) { speak(s.dataset.say); return; }
   const p = me();
   if (!p) return;
   const rm = e.target.closest('[data-remove]');
