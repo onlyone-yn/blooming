@@ -44,13 +44,22 @@ function pfStart(q) {
   p.session = { keys: q.words.map(wkey), marks: [] };
   pfSave();
 }
-// 🔥 연속 학습일: 카드 테스트나 빠른 선별을 한 날을 기록하고, 오늘(또는 어제)까지 며칠 연속인지 센다
+// 🔥 연속 학습일: 카드 테스트를 끝까지 풀었거나, 빠른 선별을 끝내고 오답 노트에 추가한 날을 기록한다.
+// 중간에 그만둔 경우는 세지 않는다. 오늘(또는 어제)까지 며칠 연속인지 센다.
 const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 function pfStudied(p) {
   const today = dayKey(Date.now());
   p.studyDays = p.studyDays || [];
   if (p.studyDays[p.studyDays.length - 1] !== today) p.studyDays.push(today);
   if (p.studyDays.length > 400) p.studyDays = p.studyDays.slice(-400);
+}
+// 공부를 끝까지 마쳤을 때 부른다 (카드 테스트 완료, 빠른 선별 완료)
+function pfCompleted() {
+  const p = me();
+  if (!p) return;
+  pfStudied(p);
+  pfSave();
+  renderProfileCard();
 }
 function streak(p) {
   const set = new Set(p.studyDays || []);
@@ -68,7 +77,6 @@ function pfMark(word, kind) {
   const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
   d.n++;
   if (kind === 'good') d.good++;
-  pfStudied(p);
   // 오답 노트
   // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
   if (kind !== 'good') {

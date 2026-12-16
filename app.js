@@ -206,6 +206,7 @@ const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
   pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
+  if (quiz.marks.length === quiz.words.length) pfCompleted(); // 끝까지 다 풀었을 때만 오늘 공부한 날로 기록
   const total = quiz.marks.length;
   const n = (k) => quiz.marks.filter((m) => m.kind === k).length;
   const good = n('good'), save = n('save'), bad = n('bad');

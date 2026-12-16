@@ -81,7 +81,6 @@ $('quickGrid').addEventListener('click', (e) => {
     qs.picked.add(k);
     if (!p.note[k]) { p.note[k] = { bad: 0, save: 0 }; qs.created.add(k); }
     p.note[k].save++;
-    pfStudied(p);
   }
   pfSave();
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
@@ -93,6 +92,7 @@ $('quickNext').addEventListener('click', () => {
   renderProfileCard();
   const picked = qs.words.filter((w) => qs.picked.has(wkey(w)));
   if (!picked.length) { alert('선별 끝! 이번에 고른 단어가 없어요.'); show('home'); return; }
+  pfCompleted(); // 빠른 선별을 끝내고 오답 노트에 추가했으니 오늘 공부한 날로 기록
   // 끝 창: [카드 테스트하기] [처음으로]
   $('quickDoneText').innerHTML = `⭐ <b>${picked.length}개</b>를 오답 노트에 추가했어요.<br>방금 고른 단어로 바로 테스트해 볼까요?`;
   $('quickDone').classList.remove('hidden');
