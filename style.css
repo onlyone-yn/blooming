@@ -444,3 +444,7 @@ button { font-family: inherit; cursor: pointer; }
 /* 오답 노트 버튼: 누르는 버튼처럼 보이게 */
 [data-pf="note"] { display: flex; align-items: center; justify-content: center; gap: 6px; }
 [data-pf="note"] .arrow { font-size: 18px; }
+
+/* 카드 테스트·시험지 버튼 아래 간단 설명 (빠른 선별과 같은 모양) */
+.sub-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sub-btn small { font-size: 13px; font-weight: 500; opacity: .85; }
