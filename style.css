@@ -338,3 +338,17 @@ button { font-family: inherit; cursor: pointer; }
 .btn:disabled { opacity: .45; }
 .note-day { margin: 22px 0 4px; font-size: 16px; color: var(--dark); border-bottom: 2px solid var(--bg-mid); padding-bottom: 6px; }
 .note-day span { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+/* 첫 화면 공지 */
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fff; border: 2px solid var(--point); border-radius: 14px;
+  padding: 10px 12px; margin-top: 4px;
+  box-shadow: 0 2px 10px rgba(46, 26, 92, .06);
+}
+.notice-text { margin: 0; font-size: 15px; font-weight: 700; color: var(--dark); line-height: 1.4; }
+.notice-btn {
+  flex: none; border: none; border-radius: 10px; background: var(--accent); color: #fff;
+  padding: 7px 10px; font-size: 13px; font-weight: 700;
+}
+.notice-text small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); }

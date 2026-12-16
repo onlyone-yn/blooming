@@ -327,6 +327,16 @@ $('printBtn').addEventListener('click', () => {
 fillDays();
 updateCount();
 
+// 공지의 '이 범위로 선택': 공지에 적힌 Day 범위를 바로 고른다
+$('notice').addEventListener('click', (e) => {
+  if (!e.target.closest('.notice-btn')) return;
+  const n = $('notice').dataset;
+  $('dayFrom').value = n.from;
+  $('dayTo').value = n.to;
+  updateCount();
+  $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 // 주소에 시험지 정보가 있으면 (다른 브라우저로 넘어온 경우) 바로 시험지를 연다
 (function openSheetFromUrl() {
   const q = new URLSearchParams(location.search);
