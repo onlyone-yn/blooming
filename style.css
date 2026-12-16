@@ -536,3 +536,18 @@ button { font-family: inherit; cursor: pointer; }
 .qw-say { align-self: flex-end; font-size: 15px; margin-top: -4px; padding: 2px 4px; border-radius: 8px; background: #fff; }
 .say-inline { border: none; background: none; font-size: 15px; padding: 0 2px; vertical-align: -1px; }
 .no-speak .speak-btn, .no-speak .say { display: none !important; }
+
+/* 발음 버튼이 줄을 늘리지 않게 */
+.qw-say { display: inline; align-self: auto; margin: 0; padding: 0; background: none; font-size: 12px; }
+.say-inline { font-size: 13px; padding: 0 0 0 3px; }
+.note-table td.en .okb { display: inline-block; margin: 0 0 0 4px; padding: 0 5px; font-size: 11px; vertical-align: 1px; }
+
+/* 오답 노트 단어 한 줄 정리: 위 단어·표시, 아래 뜻 / 오른쪽 횟수·빼기 */
+.nrow { display: flex; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.nmain { flex: 1; min-width: 0; }
+.nw { font-weight: 700; color: var(--dark); font-size: 15px; }
+.nw .okb { display: inline-block; margin: 0 0 0 4px; padding: 0 5px; font-size: 11px; vertical-align: 1px; }
+.nk { font-size: 13px; color: var(--text); line-height: 1.45; white-space: pre-line; margin-top: 2px; }
+.nside { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 4px; flex: none; }
+.ncnt { font-size: 12px; white-space: nowrap; }
+.nside .note-del { margin: 0; }

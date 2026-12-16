@@ -304,7 +304,7 @@ function renderNotePage(fresh) {
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br><span class="okb strong">✔ 3번 연속 맞힘</span> 이상이면 빼도 좋아요.</p>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br><span class="okb strong">✔3</span> = 3번 연속 맞힘 → 빼도 좋아요</p>
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
@@ -316,7 +316,7 @@ function renderNotePage(fresh) {
               : `<span class="day-cell nd empty"><b>${d}</b><small></small></span>`;
           }).join('')}
         </div>
-        <p class="hint note-legend">숫자 아래는 그 Day의 오답 개수예요. 누르면 고르기 / 빼기.</p>
+        <p class="hint note-legend">칸 아래 숫자는 오답 개수 · 누르면 고르기/빼기</p>
       ` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트나 빠른 선별을 하면 채워져요.</p>'}
     </div>
     ${total ? `
@@ -330,13 +330,17 @@ function renderNotePage(fresh) {
           <span><b>${dayLabel(d)}</b> <span class="muted">${by.get(d).length}개</span></span>
           <span class="chev">${open ? '▲' : '▼'}</span>
         </button>
-        ${open ? `<table class="review-table note-table"><tbody>
-          ${by.get(d).map((r) => `<tr>
-            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
-              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
-            <td class="en">${escH(r.w[1])} <button type="button" class="say say-inline" data-say="${escH(r.w[1])}" aria-label="발음 듣기">🔊</button>${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔ ${r.ok}번 연속 맞힘</span>` : ''}</td>
-            <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
-        </tbody></table>` : ''}`;
+        ${open ? `<div class="nlist">
+          ${by.get(d).map((r) => `<div class="nrow">
+            <div class="nmain">
+              <div class="nw">${escH(r.w[1])}<button type="button" class="say say-inline" data-say="${escH(r.w[1])}" aria-label="발음 듣기">🔊</button>${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔${r.ok}</span>` : ''}</div>
+              <div class="nk">${escH(r.w[2])}</div>
+            </div>
+            <div class="nside">
+              <span class="ncnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}</span>
+              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button>
+            </div></div>`).join('')}
+        </div>` : ''}`;
       }).join('')}
     </div>
     <div class="quick-nav note-nav">

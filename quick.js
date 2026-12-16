@@ -43,7 +43,7 @@ function renderQuick() {
     const k = wkey(w), on = qs.picked.has(k);
     return `<button type="button" class="qw ${on ? 'on' : ''}" data-k="${escH(k)}">
       <span class="qw-en">${escH(w[1])}</span>
-      ${on ? `<span class="qw-ko">${escH(w[2])}</span><span class="qw-say say" data-say="${escH(w[1])}">🔊</span>` : ''}</button>`;
+      ${on ? `<span class="qw-ko">${escH(w[2])} <span class="qw-say say" data-say="${escH(w[1])}">🔊</span></span>` : ''}</button>`;
   }).join('');
   fitWords();
   $('quickCount').innerHTML = `이 Day에서 고른 단어 <b>${dayPicked}</b>개 · 지금까지 <b>${qs.picked.size}</b>개`;
