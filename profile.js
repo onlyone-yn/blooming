@@ -236,7 +236,8 @@ function noteByDay(p) {
     if (!by.has(w[0])) by.set(w[0], []);
     by.get(w[0]).push({ w, ...x });
   }
-  for (const rows of by.values()) rows.sort((a, b) => b.bad - a.bad || b.save - a.save);
+  // 많이 틀린 순서: 총 횟수(❌+⭐)가 많은 단어가 위, 같으면 ❌가 많은 단어가 위
+  for (const rows of by.values()) rows.sort((a, b) => (b.bad + b.save) - (a.bad + a.save) || b.bad - a.bad);
   return new Map([...by.entries()].sort((a, b) => a[0] - b[0]));
 }
 
