@@ -333,12 +333,12 @@ function renderNotePage(fresh) {
         ${open ? `<div class="nlist">
           ${by.get(d).map((r) => `<div class="nrow">
             <div class="nmain">
-              <div class="nw">${escH(r.w[1])}<button type="button" class="say say-inline" data-say="${escH(r.w[1])}" aria-label="발음 듣기">🔊</button>${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔${r.ok}</span>` : ''}</div>
+              <div class="nw">${escH(r.w[1])}<button type="button" class="say say-inline" data-say="${escH(r.w[1])}" aria-label="발음 듣기">🔊</button></div>
               <div class="nk">${escH(r.w[2])}</div>
             </div>
             <div class="nside">
               <span class="ncnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}</span>
-              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button>
+              <span class="nact">${r.ok ? `<span class="okb ${r.ok >= 3 ? 'strong' : ''}">✔${r.ok}</span>` : ''}<button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></span>
             </div></div>`).join('')}
         </div>` : ''}`;
       }).join('')}
