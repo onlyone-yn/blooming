@@ -134,7 +134,7 @@ document.querySelectorAll('.step-btn').forEach((b) =>
   b.addEventListener('click', () => {
     const n = pool().length;
     const c = (Math.floor(+$('count').value) || 0) + +b.dataset.d;
-    $('count').value = Math.max(1, Math.min(c, n));
+    $('count').value = n ? Math.max(1, Math.min(c, n)) : Math.max(1, c); // 아직 범위를 안 골랐으면 그대로 더하기만
     updateCount();
   })
 );
