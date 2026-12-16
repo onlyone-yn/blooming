@@ -333,6 +333,7 @@ $('notice').addEventListener('click', (e) => {
   const n = $('notice').dataset;
   $('dayFrom').value = n.from;
   $('dayTo').value = n.to;
+  if (n.type) setWordType(n.type); // 공지에 적힌 출제 단어(단어만 등)도 함께 고른다
   updateCount();
   $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

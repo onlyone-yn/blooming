@@ -352,3 +352,4 @@ button { font-family: inherit; cursor: pointer; }
   padding: 7px 10px; font-size: 13px; font-weight: 700;
 }
 .notice-text small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); }
+.notice-text .nowrap { white-space: nowrap; font-size: 14px; }
