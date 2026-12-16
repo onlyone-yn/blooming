@@ -182,6 +182,7 @@ function dayLevel(pct) {
   return pct >= 90 ? 'lv3' : pct >= 80 ? 'lv2' : 'lv1';
 }
 
+let dayHelp = false; // Day별 암기율 설명(?) 펼침
 function renderProfileCard() {
   const p = me();
   const box = $('profileCard');
@@ -207,7 +208,7 @@ function renderProfileCard() {
       <span class="go">펼치기</span>
     </button>
     <div class="pf-days">
-      <h3 class="pf-days-title">📊 Day별 암기율</h3>
+      <h3 class="pf-days-title">📊 Day별 암기율<button type="button" class="help-btn ${dayHelp ? 'on' : ''}" data-pf="dayhelp" aria-label="설명 보기">?</button></h3>
       <div class="day-grid">
         ${DAYS.map((d) => {
           const v = dayProgress(p, d);
@@ -217,10 +218,12 @@ function renderProfileCard() {
             <b>${d}</b><small>${pct}</small></button>`;
         }).join('')}
       </div>
-      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70 (70개를 다 본 Day만 표시)</p>
-      <div class="lg-row">
-        <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp part">보는 중</span>
-      </div>
+      ${dayHelp ? `<div class="day-help">
+        <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70 (70개를 다 본 Day만 표시)</p>
+        <div class="lg-row">
+          <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp part">보는 중</span>
+        </div>
+      </div>` : ''}
     </div>
     ${pfOK ? '' : '<p class="hint warn">이 앱에서는 기록을 저장할 수 없어요. 사파리·크롬 등 인터넷 앱으로 열어 주세요.</p>'}`;
   syncDayPicks();
@@ -250,6 +253,7 @@ $('profileCard').addEventListener('click', (e) => {
   if (act === 'manage') renderProfilePage();
   else if (act === 'note') renderNotePage(true);
   else if (act === 'resume') pfResume();
+  else if (act === 'dayhelp') { dayHelp = !dayHelp; renderProfileCard(); }
 });
 
 /* ---------- 프로필 관리 화면 ---------- */

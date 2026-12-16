@@ -10,18 +10,18 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261218z" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261219a" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218z">
+<link rel="stylesheet" href="style.css?v=20261219a">
 </head>
 <body>
 
 <!-- 1. 시작 화면 -->
 <section id="home" class="screen">
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261218z" alt="">
+    <img class="logo" src="flower.svg?v=20261219a" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
   </header>
@@ -53,14 +53,14 @@
       <label>끝 <select id="dayTo"></select></label>
     </div>
     <div class="type-row">
-      <h2 class="inline-h2"><span class="step">02</span> 출제 단어</h2>
+      <h2 class="inline-h2"><span class="step">02</span> 출제 단어<button type="button" class="help-btn" id="typeHelpBtn" aria-label="설명 보기">?</button></h2>
       <div class="seg" id="typeSeg">
         <button type="button" data-type="idiom">숙어만</button>
         <button type="button" data-type="word">단어만</button>
         <button type="button" data-type="all" class="on">전체</button>
       </div>
     </div>
-    <p class="hint type-hint"><b>숙어만:</b> 구동사·숙어만 나와요 ex) back up<br><b>단어만:</b> 구동사·숙어를 뺀 나머지 단어만 나와요</p>
+    <p class="hint type-hint hidden" id="typeHelp"><b>숙어만:</b> 구동사·숙어만 나와요 ex) back up<br><b>단어만:</b> 구동사·숙어를 뺀 나머지 단어만 나와요</p>
 
     <h2 class="count-h2"><span><span class="step">03</span> 문제 개수</span><span class="pool-inline">선택된 단어: <b id="poolCount">0</b>개</span></h2>
     <div class="row count-row">
@@ -188,10 +188,10 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261218z"></script>
-<script src="app.js?v=20261218z"></script>
-<script src="review-image.js?v=20261218z"></script>
-<script src="profile.js?v=20261218z"></script>
-<script src="quick.js?v=20261218z"></script>
+<script src="words.js?v=20261219a"></script>
+<script src="app.js?v=20261219a"></script>
+<script src="review-image.js?v=20261219a"></script>
+<script src="profile.js?v=20261219a"></script>
+<script src="quick.js?v=20261219a"></script>
 </body>
 </html>

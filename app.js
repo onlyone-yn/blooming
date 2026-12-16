@@ -113,6 +113,11 @@ function setWordType(t) {
   document.querySelectorAll('#typeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.type === t));
   updateCount();
 }
+// 출제 단어 설명(?) 열고 닫기
+$('typeHelpBtn').addEventListener('click', () => {
+  const open = $('typeHelp').classList.toggle('hidden') === false;
+  $('typeHelpBtn').classList.toggle('on', open);
+});
 $('typeSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b) setWordType(b.dataset.type);
