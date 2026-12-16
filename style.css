@@ -266,3 +266,6 @@ button { font-family: inherit; cursor: pointer; }
 .seg button + button { border-left: 2px solid var(--point); }
 .seg button.on { background: var(--accent); color: #fff; }
 .type-hint { margin-top: 8px; margin-bottom: 22px; font-size: 13px; line-height: 1.6; }
+
+/* 숙어만·단어만 안내 두 묶음 사이 간격 */
+.type-hint + .type-hint { margin-top: -12px; }
