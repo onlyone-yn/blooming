@@ -158,11 +158,10 @@ function renderProfileCard() {
             <b>${d}</b><small>${pct}</small></button>`;
         }).join('')}
       </div>
-      <p class="hint day-legend">
-        %는 그 Day 단어 중 <b>오답 노트에 없는 단어</b>의 비율이에요.<br>
-        <span class="lg lv3"></span>90% 이상 <span class="lg lv2"></span>80~89% <span class="lg lv1"></span>80% 미만 <span class="lg"></span>아직 안 함
-
-      </p>
+      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70</p>
+      <div class="lg-row">
+        <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp">안 함</span>
+      </div>
     </div>
     ${pfOK ? '' : '<p class="hint warn">이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.</p>'}`;
   syncDayPicks();
