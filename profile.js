@@ -132,19 +132,33 @@ function renderProfileCard() {
       <p class="hint day-legend">
         %는 그 Day 단어 중 <b>오답 노트에 없는 단어</b>의 비율이에요.<br>
         <span class="lg lv3"></span>90% 이상 <span class="lg lv2"></span>80~89% <span class="lg lv1"></span>80% 미만 <span class="lg"></span>아직 안 함
-        <br>Day를 누르면 그 Day가 범위로 선택돼요.
+        <br>Day를 누르면 범위로 골라져요. <b>여러 개</b> 고를 수 있어요.
       </p>
+      <p class="pick-line hidden" id="pickLine"></p>
     </details>
     ${pfOK ? '' : '<p class="hint warn">이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.</p>'}`;
+  syncDayPicks();
+}
+
+// 암기율 칸에서 고른 Day 표시와 안내 줄 맞추기
+function syncDayPicks() {
+  document.querySelectorAll('.day-cell').forEach((c) => c.classList.toggle('picked', pickDays.has(+c.dataset.day)));
+  const line = $('pickLine');
+  if (!line) return;
+  line.classList.toggle('hidden', !pickDays.size);
+  line.innerHTML = pickDays.size
+    ? `✔ 고른 Day: <b>${dayListText(pickDays)}</b> → 아래 범위에 반영됐어요` : '';
 }
 
 $('profileCard').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pf], .day-cell');
   if (!b) return;
   if (b.classList.contains('day-cell')) {
-    $('dayFrom').value = $('dayTo').value = b.dataset.day;
-    updateCount();
-    $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // 누를 때마다 고르기 / 빼기 (여러 Day를 골라 범위로 쓴다)
+    const d = +b.dataset.day;
+    const next = new Set(pickDays);
+    next.has(d) ? next.delete(d) : next.add(d);
+    setPickDays(next);
     return;
   }
   const act = b.dataset.pf;
