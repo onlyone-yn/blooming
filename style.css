@@ -576,7 +576,7 @@ button { font-family: inherit; cursor: pointer; }
 .help-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .note-help { background: var(--bg-light); border-radius: 12px; padding: 10px 12px; margin-top: 8px; line-height: 1.7; }
 .note-help { font-size: 12.5px; padding: 10px 10px; letter-spacing: -0.3px; }
-.note-title .help-btn { margin-left: auto; }
+.note-title .help-btn { margin-left: 4px; }
 
 /* 암기율·출제 단어 설명도 ? 버튼으로 */
 .pf-days-title { display: flex; align-items: center; justify-content: space-between; }
@@ -585,3 +585,14 @@ button { font-family: inherit; cursor: pointer; }
 .inline-h2 { display: flex; align-items: center; gap: 5px; }
 .inline-h2 .help-btn { width: 22px; height: 22px; font-size: 13px; }
 #typeHelp { margin: 8px 0 4px !important; background: var(--bg-light); border-radius: 12px; padding: 8px 10px; }
+
+/* ? 버튼은 제목 바로 옆(조금 띄워서) */
+.pf-days-title { justify-content: flex-start; gap: 6px; }
+.pf-days-title .help-btn, .inline-h2 .help-btn { margin-left: 4px; }
+/* 01 범위 선택: 제목 오른쪽에 직접 고르기 / 연속 범위 */
+.range-head { margin-top: 0 !important; margin-bottom: 12px; }
+.range-head .range-seg { display: grid; grid-template-columns: 1fr 1fr; width: auto; flex: 1; max-width: 200px; margin: 0; }
+.range-head .range-seg button { padding: 7px 0; font-size: 14px; text-align: center; }
+.range-head .range-seg button + button { border-left: 2px solid var(--point); }
+.pick-empty { margin: 0 0 4px; font-size: 13.5px; }
+.pick-empty b { color: inherit; }

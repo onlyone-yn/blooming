@@ -92,6 +92,7 @@ function setPickDays(days) {
   pickDays = new Set(days);
   $('pickText').textContent = pickDays.size ? dayListText(pickDays) : '아직 없어요';
   $('pickClear').classList.toggle('hidden', !pickDays.size);
+  $('pickInfo').classList.toggle('hidden', !pickDays.size);
   if (typeof syncDayPicks === 'function') syncDayPicks();
   updateCount();
 }
