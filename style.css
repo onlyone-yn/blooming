@@ -417,3 +417,8 @@ button { font-family: inherit; cursor: pointer; }
 .qw { position: relative; }
 .qw.on::after { content: '⭐'; position: absolute; top: -7px; right: -4px; font-size: 14px; }
 .qw-en { display: block; white-space: normal; }
+
+/* 범위 고르는 방법: 직접 고르기 / 연속 범위 */
+.range-seg { display: flex; width: 100%; margin-bottom: 12px; }
+.range-seg button { flex: 1; padding: 9px 6px; font-size: 14px; }
+.pick-hint { margin: 0 0 8px; line-height: 1.6; }

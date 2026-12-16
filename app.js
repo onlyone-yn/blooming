@@ -57,25 +57,33 @@ function dayListText(days) {
   }
   return runs.map(([a, b]) => (a === b ? `${a}` : `${a}~${b}`)).join(', ');
 }
+// 범위 고르는 방법: 'pick' 직접 고르기(암기율 표에서 Day 누르기) / 'range' 연속 범위(시작~끝)
+let rangeMode = 'range';
+function setRangeMode(m) {
+  rangeMode = m;
+  document.querySelectorAll('#rangeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+  $('pickBox').classList.toggle('hidden', m !== 'pick');
+  $('rangeRow').classList.toggle('hidden', m !== 'range');
+  if (typeof syncDayPicks === 'function') syncDayPicks(); // 암기율 칸 체크 표시 맞추기 (profile.js)
+  updateCount();
+}
 function setPickDays(days) {
   pickDays = new Set(days);
-  const on = pickDays.size > 0;
-  $('pickInfo').classList.toggle('hidden', !on);
-  $('rangeRow').classList.toggle('dim', on);
-  if (on) $('pickText').textContent = dayListText(pickDays);
-  if (typeof syncDayPicks === 'function') syncDayPicks(); // 암기율 칸 표시 맞추기 (profile.js)
+  $('pickText').textContent = pickDays.size ? dayListText(pickDays) : '아직 없어요';
+  $('pickClear').classList.toggle('hidden', !pickDays.size);
+  if (typeof syncDayPicks === 'function') syncDayPicks();
   updateCount();
 }
 
 function pool() {
   const [a, b] = range();
-  const inRange = pickDays.size ? (w) => pickDays.has(w[0]) : (w) => w[0] >= a && w[0] <= b;
+  const inRange = rangeMode === 'pick' ? (w) => pickDays.has(w[0]) : (w) => w[0] >= a && w[0] <= b;
   return WORDS.filter((w) => inRange(w) &&
     (wordType === 'all' || (wordType === 'idiom') === IDIOMS.has(w)));
 }
 function rangeText() {
   const [a, b] = range();
-  const days = pickDays.size ? `Day ${dayListText(pickDays)}`
+  const days = rangeMode === 'pick' ? `Day ${dayListText(pickDays)}`
     : a === b ? dayLabel(a) : `${dayLabel(a)} ~ ${dayLabel(b)}`;
   return wordType === 'idiom' ? `${days} · 숙어` : wordType === 'word' ? `${days} · 단어` : days;
 }
@@ -105,13 +113,17 @@ function wantedCount() {
 
 $('dayFrom').addEventListener('change', () => {
   if (+$('dayTo').value < +$('dayFrom').value) $('dayTo').value = $('dayFrom').value;
-  setPickDays([]); // 시작~끝을 직접 고르면 암기율에서 고른 Day는 해제
+  setRangeMode('range');
 });
 $('dayTo').addEventListener('change', () => {
   if (+$('dayFrom').value > +$('dayTo').value) $('dayFrom').value = $('dayTo').value;
-  setPickDays([]);
+  setRangeMode('range');
 });
 $('pickClear').addEventListener('click', () => setPickDays([]));
+$('rangeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) setRangeMode(b.dataset.mode);
+});
 $('count').addEventListener('input', updateCount);
 document.querySelectorAll('.chip[data-n]').forEach((b) =>
   b.addEventListener('click', () => { $('count').value = b.dataset.n; updateCount(); })
@@ -330,7 +342,7 @@ function sheetUrl() {
   const u = new URL(location.href);
   u.hash = '';
   u.search = `?sheet=1&from=${a}&to=${b}&n=${wantedCount()}&type=${wordType}` +
-    (pickDays.size ? `&days=${[...pickDays].join(',')}` : '');
+    (rangeMode === 'pick' ? `&days=${[...pickDays].join(',')}` : '');
   return u.toString();
 }
 
@@ -361,7 +373,7 @@ $('notice').addEventListener('click', (e) => {
   $('dayFrom').value = n.from;
   $('dayTo').value = n.to;
   if (n.type) setWordType(n.type); // 공지에 적힌 출제 단어(단어만 등)도 함께 고른다
-  setPickDays([]);
+  setRangeMode('range');
   $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
@@ -374,7 +386,7 @@ $('notice').addEventListener('click', (e) => {
   if (DAYS.includes(b)) $('dayTo').value = b;
   if (n > 0) $('count').value = n;
   const days = (q.get('days') || '').split(',').map(Number).filter((d) => DAYS.includes(d));
-  if (days.length) setPickDays(days);
+  if (days.length) { setPickDays(days); setRangeMode('pick'); }
   if (['idiom', 'word'].includes(q.get('type'))) setWordType(q.get('type'));
   updateCount();
   makeSheet();
