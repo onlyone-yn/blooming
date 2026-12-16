@@ -1,11 +1,13 @@
 /* 학생별 프로필 (선택 사항)
    - 프로필과 기록은 이 휴대폰 브라우저에만 저장된다 (localStorage). 서버도 비용도 없음.
-   - 오답 노트: 틀리거나 헷갈린 단어를 모아 두고, 2번 연속 맞히면 빠진다.
+   - 오답 노트: 틀리거나 헷갈린 단어를 모아 두고, 학생이 스스로 '빼기'로 정리한다.
    - 이어서 풀기: 카드 테스트 도중 창을 닫아도 다음에 이어서 푼다.
-   - Day별 진도: Day마다 푼 단어 수와 정답률을 색으로 보여준다. */
+   - Day별 진도: Day 단어 중 오답 노트에 없는 단어의 비율을 색으로 보여준다. */
 
 const PF_KEY = 'blooming-profiles-v1';
-const GRADUATE = 2; // 오답 노트에서 빠지려면 연속으로 맞혀야 하는 횟수
+// Day마다 전체 단어 수 (진도 % 계산용)
+const DAY_TOTAL = {};
+WORDS.forEach((w) => { DAY_TOTAL[w[0]] = (DAY_TOTAL[w[0]] || 0) + 1; });
 const wkey = (w) => w[0] + '|' + w[1];
 const WORD_BY_KEY = new Map(WORDS.map((w) => [wkey(w), w]));
 
@@ -51,13 +53,10 @@ function pfMark(word, kind) {
   d.n++;
   if (kind === 'good') d.good++;
   // 오답 노트
-  const e = p.note[k];
-  if (kind === 'good') {
-    if (e && ++e.streak >= GRADUATE) delete p.note[k];
-  } else {
-    const x = e || (p.note[k] = { bad: 0, save: 0, streak: 0 });
+  // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
+  if (kind !== 'good') {
+    const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
     x[kind]++;
-    x.streak = 0;
   }
   // 이어서 풀기
   if (p.session) p.session.marks.push([k, kind]);
@@ -87,10 +86,16 @@ function pfResume() {
 }
 
 /* ---------- 시작 화면: 프로필 칸 ---------- */
-function dayLevel(st) {
-  if (!st || !st.n) return '';
-  const r = st.good / st.n;
-  return r >= 0.85 ? 'lv3' : r >= 0.6 ? 'lv2' : 'lv1';
+// Day 진도: (Day 단어 수 - 오답 노트에 있는 그 Day 단어 수) / Day 단어 수
+// 예) Day 03 단어 70개 중 오답 노트에 7개 → 90%. 한 번도 안 푼 Day는 빈칸.
+function dayProgress(p, d) {
+  if (!p.days[d] || !p.days[d].n) return null;
+  const inNote = Object.keys(p.note).filter((k) => WORD_BY_KEY.has(k) && WORD_BY_KEY.get(k)[0] === d).length;
+  return Math.round(((DAY_TOTAL[d] - inNote) / DAY_TOTAL[d]) * 100);
+}
+function dayLevel(pct) {
+  if (pct === null) return '';
+  return pct >= 90 ? 'lv3' : pct >= 80 ? 'lv2' : 'lv1';
 }
 
 function renderProfileCard() {
@@ -100,6 +105,7 @@ function renderProfileCard() {
     box.innerHTML = `
       <div class="pf-head"><h2>👤 나의 프로필</h2></div>
       <p class="hint pf-intro">프로필을 만들면 <b>오답 노트</b>와 <b>Day별 진도</b>가<br>이 휴대폰에 저장돼요. (선택 사항)</p>
+      <p class="pf-warn">⚠️ 기록이 이어지려면 <b>항상 같은 방법</b>으로<br>들어오세요. (예: 늘 카톡 링크로)</p>
       <button type="button" class="btn secondary wide" data-pf="manage">프로필 만들기</button>`;
     return;
   }
@@ -116,14 +122,15 @@ function renderProfileCard() {
       <summary>📊 Day별 진도</summary>
       <div class="day-grid">
         ${DAYS.map((d) => {
-          const st = p.days[d];
-          const pct = st && st.n ? Math.round((st.good / st.n) * 100) + '%' : '';
-          return `<button type="button" class="day-cell ${dayLevel(st)}" data-day="${d}" title="${dayLabel(d)} ${pct}">
+          const v = dayProgress(p, d);
+          const pct = v === null ? '' : v + '%';
+          return `<button type="button" class="day-cell ${dayLevel(v)}" data-day="${d}" title="${dayLabel(d)} ${pct}">
             <b>${d}</b><small>${pct}</small></button>`;
         }).join('')}
       </div>
       <p class="hint day-legend">
-        <span class="lg lv3"></span>85% 이상 <span class="lg lv2"></span>60~84% <span class="lg lv1"></span>60% 미만 <span class="lg"></span>아직 안 함
+        %는 그 Day 단어 중 <b>오답 노트에 없는 단어</b>의 비율이에요.<br>
+        <span class="lg lv3"></span>90% 이상 <span class="lg lv2"></span>80~89% <span class="lg lv1"></span>80% 미만 <span class="lg"></span>아직 안 함
         <br>Day를 누르면 그 Day가 범위로 선택돼요.
       </p>
     </details>
@@ -150,9 +157,10 @@ function renderProfilePage() {
   $('profilePage').innerHTML = `
     <div class="card">
       <h2>👤 프로필</h2>
+      <p class="pf-warn">⚠️ <b>항상 같은 방법</b>으로 들어오세요. (예: 카톡 링크)<br>카톡 ↔ 사파리·크롬을 바꾸면 기록이 따로 저장돼요.</p>
       <div class="pf-info">
         <p>• 기록은 <b>지금 쓰는 휴대폰 브라우저에만</b> 저장돼요.</p>
-        <p>• 다른 휴대폰이나 다른 앱(카톡 ↔ 사파리)에서는 기록이 이어지지 않아요.</p>
+        <p>• 다른 휴대폰에서는 기록이 이어지지 않아요.</p>
         <p>• 한 휴대폰을 여러 명이 쓰면 각자 프로필을 만들어 주세요.</p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
@@ -208,12 +216,13 @@ function renderNotePage() {
   $('notePage').innerHTML = `
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${rows.length}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 모여요.<br>${GRADUATE}번 연속 ⭕ 맞히면 오답 노트에서 빠져요.</p>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>
       ${rows.length ? `
         <button type="button" class="btn primary wide" data-note-test="1">오답 노트 카드 테스트 (${rows.length}개)</button>
         <table class="review-table note-table"><tbody>
           ${rows.map((r) => `<tr>
-            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}</td>
+            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
+              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
             <td class="en">${escH(r.w[1])}<small>${dayLabel(r.w[0])}</small></td>
             <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
         </tbody></table>` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트를 풀면 채워져요.</p>'}
@@ -222,6 +231,15 @@ function renderNotePage() {
   show('notePage');
 }
 $('notePage').addEventListener('click', (e) => {
+  const rm = e.target.closest('[data-remove]');
+  if (rm) {
+    const p = me();
+    if (!p) return;
+    delete p.note[rm.dataset.remove];
+    pfSave(); renderProfileCard();
+    const y = window.scrollY; renderNotePage(); window.scrollTo(0, y); // 보던 위치 유지
+    return;
+  }
   if (e.target.closest('[data-note-test]')) {
     const p = me();
     if (p) startQuiz(shuffle(noteWords(p)));
