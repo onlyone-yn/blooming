@@ -89,7 +89,8 @@ function pfResume() {
 // Day 암기율: (Day 단어 수 - 오답 노트에 있는 그 Day 단어 수) / Day 단어 수
 // 예) Day 03 단어 70개 중 오답 노트에 7개 → 90%. 한 번도 안 푼 Day는 빈칸.
 function dayProgress(p, d) {
-  if (!p.days[d] || !p.days[d].n) return null;
+  const st = p.days[d];
+  if (!st || (!st.n && !st.seen)) return null; // 카드 테스트나 빠른 선별로 한 번도 안 본 Day는 빈칸
   const inNote = Object.keys(p.note).filter((k) => WORD_BY_KEY.has(k) && WORD_BY_KEY.get(k)[0] === d).length;
   return Math.round(((DAY_TOTAL[d] - inNote) / DAY_TOTAL[d]) * 100);
 }

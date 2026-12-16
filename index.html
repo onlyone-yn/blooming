@@ -10,11 +10,11 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261216k" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261216l" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216k">
+<link rel="stylesheet" href="style.css?v=20261216l">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
   </div>
 
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261216k" alt="">
+    <img class="logo" src="flower.svg?v=20261216l" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
     <p class="desc">원하는 범위를 선택하고<br>카드 테스트를 하거나 시험지를 만들어 보세요.</p>
@@ -70,6 +70,7 @@
     <p class="hint warn" id="countWarn"></p>
   </div>
 
+  <button id="quickStart" class="btn primary wide quick-btn">⚡ 빠른 선별<small>모르는 단어만 골라 오답 노트에 담기</small></button>
   <div class="actions">
     <button id="startTest" class="btn primary">🃏 카드 테스트</button>
     <button id="makeSheet" class="btn secondary">🖨️ 시험지 만들기</button>
@@ -126,6 +127,25 @@
   </div>
 </section>
 
+<!-- ⚡ 빠른 선별 (quick.js) -->
+<section id="quick" class="screen hidden">
+  <div class="quiz-top">
+    <button class="link" id="quitQuick">← 그만하기</button>
+    <span id="quickProgress"></span>
+  </div>
+  <div class="bar"><div id="quickBar"></div></div>
+  <div class="card quick-card">
+    <h2 id="quickTitle"></h2>
+    <p class="hint quick-hint">3초 안에 뜻이 안 떠오르는 단어만 눌러요.<br>누르면 뜻이 보이고, 다시 누르면 취소돼요.</p>
+    <div id="quickGrid" class="quick-grid"></div>
+    <p id="quickCount" class="hint quick-count"></p>
+  </div>
+  <div class="quick-nav">
+    <button id="quickPrev" class="btn secondary hidden">← 이전 Day</button>
+    <button id="quickNext" class="btn primary"></button>
+  </div>
+</section>
+
 <!-- 프로필 관리 / 오답 노트 (profile.js 가 채운다) -->
 <section id="profilePage" class="screen hidden"></section>
 <section id="notePage" class="screen hidden"></section>
@@ -150,9 +170,10 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261216k"></script>
-<script src="app.js?v=20261216k"></script>
-<script src="review-image.js?v=20261216k"></script>
-<script src="profile.js?v=20261216k"></script>
+<script src="words.js?v=20261216l"></script>
+<script src="app.js?v=20261216l"></script>
+<script src="review-image.js?v=20261216l"></script>
+<script src="profile.js?v=20261216l"></script>
+<script src="quick.js?v=20261216l"></script>
 </body>
 </html>

@@ -353,3 +353,27 @@ button { font-family: inherit; cursor: pointer; }
 }
 .notice-text small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); }
 .notice-text .nowrap { white-space: nowrap; font-size: 14px; }
+
+/* ⚡ 빠른 선별 */
+.quick-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 16px 0 12px; }
+.quick-btn small { font-size: 13px; font-weight: 500; opacity: .85; }
+#quickBar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.quick-card { padding-bottom: 14px; }
+.quick-card h2 { color: var(--accent); font-size: 18px; }
+.quick-hint { margin: 0 0 12px; line-height: 1.6; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.qw {
+  text-align: left; border: 1px solid var(--bg-mid); background: #fff; border-radius: 10px;
+  padding: 10px 12px; min-height: 44px; display: flex; flex-direction: column; gap: 4px;
+}
+.qw-en { font-size: 15px; font-weight: 700; color: var(--dark); overflow-wrap: anywhere; }
+.qw-ko { font-size: 12px; color: var(--text); line-height: 1.45; white-space: pre-line; }
+.qw.on { background: var(--bg-mid); border-color: var(--point); }
+.quick-count { margin: 14px 0 0; }
+.quick-count b { color: var(--accent); }
+.quick-nav {
+  position: sticky; bottom: 0; display: flex; gap: 10px; padding: 12px 0 16px;
+  background: linear-gradient(to top, var(--bg-light) 75%, transparent);
+}
+.quick-nav .btn { flex: 1; }
+.quick-nav .btn.primary { background: var(--dark); }

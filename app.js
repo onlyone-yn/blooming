@@ -13,7 +13,7 @@ function shuffle(arr) {
 }
 
 function show(id) {
-  ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage', 'quick'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }
 
