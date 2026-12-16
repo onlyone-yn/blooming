@@ -13,6 +13,8 @@ function shuffle(arr) {
 }
 
 function show(id) {
+  // 프로필 필수: 프로필 없이 첫 화면으로 가려 하면 프로필 만들기 화면으로 (profile.js)
+  if (id === 'home' && typeof me === 'function' && !me()) { renderProfilePage(); return; }
   ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage', 'quick'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }

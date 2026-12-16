@@ -377,3 +377,9 @@ button { font-family: inherit; cursor: pointer; }
 }
 .quick-nav .btn { flex: 1; }
 .quick-nav .btn.primary { background: var(--dark); }
+
+/* 프로필 필수: 처음 들어왔을 때 */
+.pf-welcome { text-align: center; margin-bottom: 14px; }
+.pf-welcome img { width: 64px; height: 64px; }
+.pf-welcome h2 { margin: 8px 0 4px; font-size: 20px; }
+.pf-welcome .hint { margin: 0; line-height: 1.6; }

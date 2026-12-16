@@ -1,4 +1,4 @@
-/* 학생별 프로필 (선택 사항)
+/* 학생별 프로필 (필수: 프로필이 없으면 첫 화면 대신 프로필 만들기 화면이 나온다)
    - 프로필과 기록은 이 휴대폰 브라우저에만 저장된다 (localStorage). 서버도 비용도 없음.
    - 오답 노트: 틀리거나 헷갈린 단어를 모아 두고, 학생이 스스로 '빼기'로 정리한다.
    - 이어서 풀기: 카드 테스트 도중 창을 닫아도 다음에 이어서 푼다.
@@ -157,7 +157,12 @@ $('profileCard').addEventListener('click', (e) => {
 function renderProfilePage() {
   $('profilePage').innerHTML = `
     <div class="card">
-      <h2>👤 프로필</h2>
+      ${pfdb.active ? '<h2>👤 프로필</h2>' : `
+      <div class="pf-welcome">
+        <img src="flower.svg" alt="">
+        <h2>프로필을 만들어 주세요</h2>
+        <p class="hint">이름이나 별명으로 프로필을 만들면<br>오답 노트와 Day별 암기율이 저장돼요.</p>
+      </div>`}
       <p class="pf-warn">⚠️ <b>항상 같은 방법</b>으로 들어오세요. (예: 카톡 링크)<br>카톡 ↔ 사파리·크롬을 바꾸면 기록이 따로 저장돼요.</p>
       <div class="pf-info">
         <p>• 기록은 <b>지금 쓰는 휴대폰 브라우저에만</b> 저장돼요.</p>
@@ -172,12 +177,11 @@ function renderProfilePage() {
           </button>
           <button type="button" class="pf-del" data-del="${p.id}">삭제</button>
         </div>`).join('') : '<p class="hint">아직 프로필이 없어요.</p>'}
-      ${pfdb.active ? '<button type="button" class="pf-off" data-off="1">프로필 없이 쓰기</button>' : ''}
       <form id="pfForm" class="pf-form">
         <input id="pfName" maxlength="20" required placeholder="이름 또는 별명" autocomplete="off">
         <button class="btn primary">새 프로필 만들기</button>
       </form>
-      <button type="button" class="btn secondary wide" data-back="1">돌아가기</button>
+      ${pfdb.active ? '<button type="button" class="btn secondary wide" data-back="1">돌아가기</button>' : ''}
     </div>`;
   show('profilePage');
 }
@@ -192,8 +196,7 @@ $('profilePage').addEventListener('click', (e) => {
     pfdb.profiles = pfdb.profiles.filter((x) => x.id !== p.id);
     if (pfdb.active === p.id) pfdb.active = null;
     pfSave(); renderProfileCard(); renderProfilePage();
-  } else if (e.target.closest('[data-off]')) { pfdb.active = null; pfSave(); renderProfileCard(); show('home'); }
-  else if (e.target.closest('[data-back]')) show('home');
+  } else if (e.target.closest('[data-back]')) show('home');
 });
 $('profilePage').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -288,3 +291,5 @@ $('notePage').addEventListener('click', (e) => {
 
 pfLoad();
 renderProfileCard();
+// 프로필 필수: 프로필이 없으면 프로필 만들기 화면부터 (카톡에서 인쇄하려고 넘어온 시험지 주소는 예외)
+if (!me() && $('sheet').classList.contains('hidden')) renderProfilePage();
