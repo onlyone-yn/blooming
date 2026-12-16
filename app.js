@@ -166,6 +166,7 @@ $('allBtn').addEventListener('click', () => { $('count').value = pool().length; 
 let quiz = null;
 
 function startQuiz(words) {
+  if (!words.length) return;
   if (!pfBeforeStart()) return; // 이어 풀던 테스트가 있으면 확인 (profile.js)
   quiz = { words, i: 0, marks: [], revealed: false };
   pfStart(quiz);
@@ -274,7 +275,14 @@ function showResult() {
   showReviewImage(review, quiz.counts);
 }
 
-$('startTest').addEventListener('click', () => startQuiz(shuffle(pool()).slice(0, wantedCount())));
+// 범위에 단어가 없으면(Day를 안 골랐으면) 안내하고 범위 선택 칸으로 보낸다
+function needWords() {
+  if (pool().length) return true;
+  alert(rangeMode === 'pick' ? '먼저 위 Day별 암기율 표에서 Day를 선택해 주세요.' : '선택한 범위에 단어가 없어요.');
+  $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return false;
+}
+$('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
 $('retryReview').addEventListener('click', () => startQuiz(shuffle(quiz.review)));
 $('goHome').addEventListener('click', () => show('home'));
 // 결과를 이미지로 그려서 결과 화면에 바로 보여준다 (꾹 눌러 저장)
@@ -366,7 +374,7 @@ function makeNoteSheet(words, label) {
   makeSheet();
 }
 
-$('makeSheet').addEventListener('click', () => { noteSheet = null; makeSheet(); });
+$('makeSheet').addEventListener('click', () => { if (!needWords()) return; noteSheet = null; makeSheet(); });
 $('reshuffle').addEventListener('click', makeSheet);
 $('sheetBack').addEventListener('click', () => { if (noteSheet && me()) renderNotePage(false); else show('home'); });
 

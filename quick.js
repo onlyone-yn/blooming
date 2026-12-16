@@ -11,9 +11,9 @@ function quickStart() {
     if (confirm('모르는 단어를 오답 노트에 담으려면 프로필이 필요해요.\n프로필을 만들까요?')) renderProfilePage();
     return;
   }
+  if (!needWords()) return;
   const words = pool();
   const days = [...new Set(words.map((w) => w[0]))].sort((a, b) => a - b);
-  if (!days.length) return;
   qs = { days, i: 0, words, picked: new Set(), created: new Set() };
   show('quick'); // 화면에 먼저 보여야 글씨 크기를 잴 수 있다
   renderQuick();
