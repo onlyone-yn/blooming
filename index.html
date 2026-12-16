@@ -10,11 +10,11 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261216x" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261216y" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216x">
+<link rel="stylesheet" href="style.css?v=20261216y">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
   </div>
 
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261216x" alt="">
+    <img class="logo" src="flower.svg?v=20261216y" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
     <p class="desc">원하는 범위를 선택하고<br>카드 테스트를 하거나 시험지를 만들어 보세요.</p>
@@ -38,17 +38,17 @@
   <div id="rangeCard" class="card">
     <h2><span class="step">01</span> 범위 선택</h2>
     <div class="seg range-seg" id="rangeSeg">
-      <button type="button" data-mode="pick">직접 고르기</button>
-      <button type="button" data-mode="range" class="on">연속 범위 (시작~끝)</button>
+      <button type="button" data-mode="pick" class="on">직접 고르기</button>
+      <button type="button" data-mode="range">연속 범위 (시작~끝)</button>
     </div>
-    <div id="pickBox" class="hidden">
+    <div id="pickBox">
       <p class="hint pick-hint">위 <b>Day별 암기율</b> 표에서 원하는 Day를 누르세요.<br>여러 개를 고를 수 있어요.</p>
       <div class="pick-info">
         <span>고른 Day: <b id="pickText">아직 없어요</b></span>
         <button type="button" class="chip hidden" id="pickClear">해제</button>
       </div>
     </div>
-    <div class="row" id="rangeRow">
+    <div class="row hidden" id="rangeRow">
       <label>시작 <select id="dayFrom"></select></label>
       <span class="tilde">~</span>
       <label>끝 <select id="dayTo"></select></label>
@@ -69,7 +69,7 @@
     <div class="row">
       <div class="stepper">
         <button class="step-btn" data-d="-10">−10</button>
-        <input id="count" type="number" min="1" value="20" inputmode="numeric">
+        <input id="count" type="number" min="1" value="50" inputmode="numeric">
         <button class="step-btn" data-d="10">+10</button>
       </div>
       <div class="presets">
@@ -181,10 +181,10 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261216x"></script>
-<script src="app.js?v=20261216x"></script>
-<script src="review-image.js?v=20261216x"></script>
-<script src="profile.js?v=20261216x"></script>
-<script src="quick.js?v=20261216x"></script>
+<script src="words.js?v=20261216y"></script>
+<script src="app.js?v=20261216y"></script>
+<script src="review-image.js?v=20261216y"></script>
+<script src="profile.js?v=20261216y"></script>
+<script src="quick.js?v=20261216y"></script>
 </body>
 </html>

@@ -58,7 +58,7 @@ function dayListText(days) {
   return runs.map(([a, b]) => (a === b ? `${a}` : `${a}~${b}`)).join(', ');
 }
 // 범위 고르는 방법: 'pick' 직접 고르기(암기율 표에서 Day 누르기) / 'range' 연속 범위(시작~끝)
-let rangeMode = 'range';
+let rangeMode = 'pick'; // 기본값: 직접 고르기
 function setRangeMode(m) {
   rangeMode = m;
   document.querySelectorAll('#rangeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
@@ -102,7 +102,9 @@ function updateCount() {
   $('poolCount').textContent = n;
   $('count').max = n;
   const c = +$('count').value;
-  $('countWarn').textContent = c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
+  $('countWarn').textContent = n === 0
+    ? (rangeMode === 'pick' ? '위 Day별 암기율 표에서 Day를 골라 주세요.' : '')
+    : c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
 }
 
 function wantedCount() {
