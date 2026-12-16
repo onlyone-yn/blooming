@@ -476,3 +476,4 @@ button { font-family: inherit; cursor: pointer; }
 .done-box p { margin: 0 0 16px; color: var(--text); line-height: 1.6; }
 .done-box p b { color: var(--accent); }
 .done-box .btn.wide { margin-top: 8px; }
+.streak { font-size: 13px; font-weight: 700; color: #e8590c; background: #fff1e6; border-radius: 12px; padding: 3px 8px; margin-left: 6px; vertical-align: 3px; }

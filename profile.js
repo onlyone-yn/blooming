@@ -44,6 +44,22 @@ function pfStart(q) {
   p.session = { keys: q.words.map(wkey), marks: [] };
   pfSave();
 }
+// 🔥 연속 학습일: 카드 테스트나 빠른 선별을 한 날을 기록하고, 오늘(또는 어제)까지 며칠 연속인지 센다
+const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function pfStudied(p) {
+  const today = dayKey(Date.now());
+  p.studyDays = p.studyDays || [];
+  if (p.studyDays[p.studyDays.length - 1] !== today) p.studyDays.push(today);
+  if (p.studyDays.length > 400) p.studyDays = p.studyDays.slice(-400);
+}
+function streak(p) {
+  const set = new Set(p.studyDays || []);
+  let t = Date.now(), n = 0;
+  if (!set.has(dayKey(t))) t -= 864e5; // 오늘 아직 안 했으면 어제부터 센다
+  while (set.has(dayKey(t))) { n++; t -= 864e5; }
+  return n;
+}
+
 function pfMark(word, kind) {
   const p = me();
   if (!p) return;
@@ -52,6 +68,7 @@ function pfMark(word, kind) {
   const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
   d.n++;
   if (kind === 'good') d.good++;
+  pfStudied(p);
   // 오답 노트
   // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
   if (kind !== 'good') {
@@ -114,7 +131,7 @@ function renderProfileCard() {
   const noteN = noteWords(p).length;
   box.innerHTML = `
     <div class="pf-head">
-      <h2>👤 ${escH(p.name)}</h2>
+      <h2>👤 ${escH(p.name)}${streak(p) ? ` <span class="streak">🔥 ${streak(p)}일 연속</span>` : ''}</h2>
       <button type="button" class="chip" data-pf="manage">바꾸기</button>
     </div>
     ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}

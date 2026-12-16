@@ -81,6 +81,7 @@ $('quickGrid').addEventListener('click', (e) => {
     qs.picked.add(k);
     if (!p.note[k]) { p.note[k] = { bad: 0, save: 0 }; qs.created.add(k); }
     p.note[k].save++;
+    pfStudied(p);
   }
   pfSave();
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
