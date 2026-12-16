@@ -163,7 +163,6 @@ function renderCard() {
   $('qMeaning').classList.add('hidden');
   $('tapHint').classList.remove('hidden');
   $('flashcard').classList.remove('revealed');
-  $('revealBtn').classList.remove('hidden');
   $('markBtns').classList.add('hidden');
 }
 
@@ -173,7 +172,6 @@ function reveal() {
   $('qMeaning').classList.remove('hidden');
   $('tapHint').classList.add('hidden');
   $('flashcard').classList.add('revealed');
-  $('revealBtn').classList.add('hidden');
   $('markBtns').classList.remove('hidden');
 }
 
@@ -187,7 +185,6 @@ function mark(kind) {
 }
 
 $('flashcard').addEventListener('click', reveal);
-$('revealBtn').addEventListener('click', reveal);
 document.querySelectorAll('.mark').forEach((b) =>
   b.addEventListener('click', () => mark(b.dataset.mark))
 );
