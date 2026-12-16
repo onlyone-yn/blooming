@@ -87,6 +87,22 @@ function pfMark(word, kind) {
   if (p.session) p.session.marks.push([k, kind]);
   pfSave();
 }
+// 카드 테스트에서 방금 누른 표시를 되돌린다: 암기율 기록, 오답 노트 횟수, 이어서 풀기 기록을 원래대로
+function pfUnmark(word, kind) {
+  const p = me();
+  if (!p) return;
+  const k = wkey(word);
+  const d = p.days[word[0]];
+  if (d) { d.n = Math.max(0, d.n - 1); if (kind === 'good') d.good = Math.max(0, d.good - 1); }
+  if (kind !== 'good' && p.note[k]) {
+    const x = p.note[k];
+    x[kind] = Math.max(0, x[kind] - 1);
+    if (!x.bad && !x.save) delete p.note[k]; // 이번 표시로만 들어온 단어였으면 다시 뺀다
+  }
+  if (p.session && p.session.marks.length) p.session.marks.pop();
+  pfSave();
+}
+
 function pfFinish() {
   const p = me();
   if (!p) return;

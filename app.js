@@ -154,6 +154,7 @@ function startQuiz(words) {
 
 function renderCard() {
   const total = quiz.words.length;
+  $('undoBtn').classList.toggle('hidden', quiz.i === 0);
   const w = quiz.words[quiz.i];
   quiz.revealed = false;
   $('progressText').textContent = `${quiz.i + 1} / ${total}`;
@@ -175,6 +176,16 @@ function reveal() {
   $('markBtns').classList.remove('hidden');
 }
 
+// ↶ 이전 카드: 방금 누른 ⭕⭐❌를 취소하고 그 카드로 돌아간다 (뜻이 보이는 상태로)
+function undoMark() {
+  if (!quiz || !quiz.marks.length) return;
+  const m = quiz.marks.pop();
+  pfUnmark(m.word, m.kind);
+  quiz.i--;
+  renderCard();
+  reveal();
+}
+
 function mark(kind) {
   if (!quiz.revealed) return;
   quiz.marks.push({ word: quiz.words[quiz.i], kind });
@@ -185,6 +196,7 @@ function mark(kind) {
 }
 
 $('flashcard').addEventListener('click', reveal);
+$('undoBtn').addEventListener('click', undoMark);
 document.querySelectorAll('.mark').forEach((b) =>
   b.addEventListener('click', () => mark(b.dataset.mark))
 );
@@ -195,6 +207,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '1') mark('good');
   else if (e.key === '2') mark('save');
   else if (e.key === '3') mark('bad');
+  else if (e.key === 'Backspace') { e.preventDefault(); undoMark(); }
 });
 
 $('quitQuiz').addEventListener('click', () => {

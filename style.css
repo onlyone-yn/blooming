@@ -510,3 +510,6 @@ button { font-family: inherit; cursor: pointer; }
 .type-row .seg { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; max-width: 230px; }
 .type-row .seg button { padding: 7px 0; text-align: center; }
 .type-row .seg button + button { border-left: 2px solid var(--point); }
+
+/* 카드 테스트: 이전 카드로 되돌리기 */
+.undo-btn { border: 1px solid var(--point); background: #fff; color: var(--accent); border-radius: 14px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
