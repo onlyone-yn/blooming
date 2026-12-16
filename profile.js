@@ -226,10 +226,11 @@ function renderProfilePage() {
         <h2>프로필을 만들어 주세요</h2>
         <p class="hint">이름이나 별명으로 프로필을 만들면<br>오답 노트와 Day별 암기율이 저장돼요.</p>
       </div>`}
-      <p class="pf-warn">⚠️ <b>항상 같은 방법</b>으로 들어오세요. (예: 카톡 링크)<br>카톡 ↔ 사파리·크롬을 바꾸면 기록이 따로 저장돼요.</p>
+      <p class="pf-warn">⚠️ 항상 <b>같은 방법</b>으로 들어오세요.<br>카톡 ↔ 사파리·크롬은 기록이 따로 저장돼요.</p>
       <div class="pf-info">
-        <p>• 기록은 <b>지금 쓰는 휴대폰 브라우저에만</b> 저장돼요.</p>
-        <p>• 다른 휴대폰에서는 기록이 이어지지 않아요.</p>
+        <p>• 기록은 <b>이 휴대폰 브라우저에만</b> 저장돼요.</p>
+        <p>• 다른 휴대폰과는 기록이 이어지지 않아요.</p>
+        <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br>&nbsp;&nbsp;&nbsp;발음을 들으려면 <b>처음부터 사파리·크롬</b>으로<br>&nbsp;&nbsp;&nbsp;링크를 열고 프로필을 만드세요.</p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
       ${pfdb.profiles.length ? pfdb.profiles.map((p) => `

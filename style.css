@@ -555,3 +555,4 @@ button { font-family: inherit; cursor: pointer; }
 /* 연속 맞힘 표시를 빼기 버튼 옆에 */
 .nact { display: flex; align-items: center; gap: 5px; }
 .nact .okb { margin: 0; padding: 2px 6px; font-size: 11.5px; }
+#profilePage .pf-warn, .pf-info { font-size: 12.5px; letter-spacing: -0.2px; }
