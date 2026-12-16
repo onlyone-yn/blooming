@@ -323,3 +323,18 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700;
 }
 .note-del:active { background: var(--bg-mid); }
+
+/* 오답 노트: Day 고르기, Day별 묶음 */
+.note-pick { background: var(--bg-light); border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
+.note-pick .pg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: var(--dark); }
+.nd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-chip {
+  border: 1px solid var(--bg-mid); background: #fff; color: var(--text);
+  border-radius: 16px; padding: 6px 10px; font-size: 14px;
+}
+.nd-chip span { color: var(--bad); font-weight: 700; margin-left: 2px; }
+.nd-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.nd-chip.on span { color: #ffd9d9; }
+.btn:disabled { opacity: .45; }
+.note-day { margin: 22px 0 4px; font-size: 16px; color: var(--dark); border-bottom: 2px solid var(--bg-mid); padding-bottom: 6px; }
+.note-day span { font-size: 13px; color: var(--muted); font-weight: 500; }

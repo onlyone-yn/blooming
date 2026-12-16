@@ -2,10 +2,10 @@
    - 프로필과 기록은 이 휴대폰 브라우저에만 저장된다 (localStorage). 서버도 비용도 없음.
    - 오답 노트: 틀리거나 헷갈린 단어를 모아 두고, 학생이 스스로 '빼기'로 정리한다.
    - 이어서 풀기: 카드 테스트 도중 창을 닫아도 다음에 이어서 푼다.
-   - Day별 진도: Day 단어 중 오답 노트에 없는 단어의 비율을 색으로 보여준다. */
+   - Day별 암기율: Day 단어 중 오답 노트에 없는 단어의 비율을 색으로 보여준다. */
 
 const PF_KEY = 'blooming-profiles-v1';
-// Day마다 전체 단어 수 (진도 % 계산용)
+// Day마다 전체 단어 수 (암기율 계산용)
 const DAY_TOTAL = {};
 WORDS.forEach((w) => { DAY_TOTAL[w[0]] = (DAY_TOTAL[w[0]] || 0) + 1; });
 const wkey = (w) => w[0] + '|' + w[1];
@@ -48,7 +48,7 @@ function pfMark(word, kind) {
   const p = me();
   if (!p) return;
   const k = wkey(word);
-  // Day별 진도
+  // 그 Day를 풀어 본 적이 있는지 (한 번도 안 푼 Day는 암기율 빈칸)
   const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
   d.n++;
   if (kind === 'good') d.good++;
@@ -86,7 +86,7 @@ function pfResume() {
 }
 
 /* ---------- 시작 화면: 프로필 칸 ---------- */
-// Day 진도: (Day 단어 수 - 오답 노트에 있는 그 Day 단어 수) / Day 단어 수
+// Day 암기율: (Day 단어 수 - 오답 노트에 있는 그 Day 단어 수) / Day 단어 수
 // 예) Day 03 단어 70개 중 오답 노트에 7개 → 90%. 한 번도 안 푼 Day는 빈칸.
 function dayProgress(p, d) {
   if (!p.days[d] || !p.days[d].n) return null;
@@ -104,7 +104,7 @@ function renderProfileCard() {
   if (!p) {
     box.innerHTML = `
       <div class="pf-head"><h2>👤 나의 프로필</h2></div>
-      <p class="hint pf-intro">프로필을 만들면 <b>오답 노트</b>와 <b>Day별 진도</b>가<br>이 휴대폰에 저장돼요. (선택 사항)</p>
+      <p class="hint pf-intro">프로필을 만들면 <b>오답 노트</b>와 <b>Day별 암기율</b>이<br>이 휴대폰에 저장돼요. (선택 사항)</p>
       <p class="pf-warn">⚠️ 기록이 이어지려면 <b>항상 같은 방법</b>으로<br>들어오세요. (예: 늘 카톡 링크로)</p>
       <button type="button" class="btn secondary wide" data-pf="manage">프로필 만들기</button>`;
     return;
@@ -119,7 +119,7 @@ function renderProfileCard() {
     ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}
     <button type="button" class="btn secondary wide" data-pf="note">📕 오답 노트 · ${noteN}개</button>
     <details class="pf-days">
-      <summary>📊 Day별 진도</summary>
+      <summary>📊 Day별 암기율</summary>
       <div class="day-grid">
         ${DAYS.map((d) => {
           const v = dayProgress(p, d);
@@ -148,7 +148,7 @@ $('profileCard').addEventListener('click', (e) => {
   }
   const act = b.dataset.pf;
   if (act === 'manage') renderProfilePage();
-  else if (act === 'note') renderNotePage();
+  else if (act === 'note') renderNotePage(true);
   else if (act === 'resume') pfResume();
 });
 
@@ -187,7 +187,7 @@ $('profilePage').addEventListener('click', (e) => {
   if (use) { pfdb.active = use.dataset.use; pfSave(); renderProfileCard(); show('home'); }
   else if (del) {
     const p = pfdb.profiles.find((x) => x.id === del.dataset.del);
-    if (!p || !confirm(`"${p.name}" 프로필을 삭제할까요?\n오답 노트와 진도 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
+    if (!p || !confirm(`"${p.name}" 프로필을 삭제할까요?\n오답 노트와 암기율 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
     pfdb.profiles = pfdb.profiles.filter((x) => x.id !== p.id);
     if (pfdb.active === p.id) pfdb.active = null;
     pfSave(); renderProfileCard(); renderProfilePage();
@@ -206,43 +206,82 @@ $('profilePage').addEventListener('submit', (e) => {
 });
 
 /* ---------- 오답 노트 화면 ---------- */
-function renderNotePage() {
+// Day별로 묶어서 보여주고, 테스트할 Day를 골라 그 Day의 오답만 카드 테스트
+let noteSel = new Set();
+
+function noteByDay(p) {
+  const by = new Map();
+  for (const [k, x] of Object.entries(p.note)) {
+    const w = WORD_BY_KEY.get(k);
+    if (!w) continue;
+    if (!by.has(w[0])) by.set(w[0], []);
+    by.get(w[0]).push({ w, ...x });
+  }
+  for (const rows of by.values()) rows.sort((a, b) => b.bad - a.bad || b.save - a.save);
+  return new Map([...by.entries()].sort((a, b) => a[0] - b[0]));
+}
+
+function renderNotePage(fresh) {
   const p = me();
   if (!p) return;
-  const rows = Object.entries(p.note)
-    .map(([k, x]) => ({ w: WORD_BY_KEY.get(k), ...x }))
-    .filter((r) => r.w)
-    .sort((a, b) => b.bad - a.bad || b.save - a.save || a.w[0] - b.w[0]);
+  const by = noteByDay(p);
+  const days = [...by.keys()];
+  if (fresh) noteSel = new Set(days);                          // 처음 열면 모든 Day 선택
+  noteSel = new Set([...noteSel].filter((d) => by.has(d)));    // 비워진 Day는 선택에서 뺀다
+  const total = [...by.values()].reduce((s, r) => s + r.length, 0);
+  const picked = days.filter((d) => noteSel.has(d)).reduce((s, d) => s + by.get(d).length, 0);
   $('notePage').innerHTML = `
     <div class="card">
-      <h2>📕 오답 노트 <span class="muted">${rows.length}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>
-      ${rows.length ? `
-        <button type="button" class="btn primary wide" data-note-test="1">오답 노트 카드 테스트 (${rows.length}개)</button>
-        <table class="review-table note-table"><tbody>
-          ${rows.map((r) => `<tr>
-            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
-              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
-            <td class="en">${escH(r.w[1])}<small>${dayLabel(r.w[0])}</small></td>
-            <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
-        </tbody></table>` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트를 풀면 채워져요.</p>'}
+      <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>
+      ${total ? `
+        <div class="note-pick">
+          <div class="pg-head"><b>테스트할 Day</b>
+            <button type="button" class="chip" data-note-all="1">${picked === total ? '모두 해제' : '모두 선택'}</button></div>
+          <div class="nd-chips">
+            ${days.map((d) => `<button type="button" class="nd-chip ${noteSel.has(d) ? 'on' : ''}" data-note-day="${d}">
+              ${dayLabel(d)} <span>${by.get(d).length}</span></button>`).join('')}
+          </div>
+        </div>
+        <button type="button" class="btn primary wide" data-note-test="1" ${picked ? '' : 'disabled'}>
+          ${picked ? `선택한 Day 오답 테스트 (${picked}개)` : '테스트할 Day를 골라 주세요'}</button>
+        ${days.map((d) => `
+          <h3 class="note-day">${dayLabel(d)} <span>${by.get(d).length}개</span></h3>
+          <table class="review-table note-table"><tbody>
+            ${by.get(d).map((r) => `<tr>
+              <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
+                <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
+              <td class="en">${escH(r.w[1])}</td>
+              <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
+          </tbody></table>`).join('')}` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트를 풀면 채워져요.</p>'}
       <button type="button" class="btn secondary wide" data-back="1">돌아가기</button>
     </div>`;
   show('notePage');
 }
+
+function rerenderNote() {
+  const y = window.scrollY; renderNotePage(false); window.scrollTo(0, y); // 보던 위치 유지
+}
+
 $('notePage').addEventListener('click', (e) => {
+  const p = me();
+  if (!p) return;
   const rm = e.target.closest('[data-remove]');
+  const day = e.target.closest('[data-note-day]');
   if (rm) {
-    const p = me();
-    if (!p) return;
     delete p.note[rm.dataset.remove];
-    pfSave(); renderProfileCard();
-    const y = window.scrollY; renderNotePage(); window.scrollTo(0, y); // 보던 위치 유지
-    return;
-  }
-  if (e.target.closest('[data-note-test]')) {
-    const p = me();
-    if (p) startQuiz(shuffle(noteWords(p)));
+    pfSave(); renderProfileCard(); rerenderNote();
+  } else if (day) {
+    const d = +day.dataset.noteDay;
+    noteSel.has(d) ? noteSel.delete(d) : noteSel.add(d);
+    rerenderNote();
+  } else if (e.target.closest('[data-note-all]')) {
+    const days = [...noteByDay(p).keys()];
+    noteSel = noteSel.size === days.length ? new Set() : new Set(days);
+    rerenderNote();
+  } else if (e.target.closest('[data-note-test]')) {
+    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    if (words.length) startQuiz(shuffle(words));
   } else if (e.target.closest('[data-back]')) show('home');
 });
 
