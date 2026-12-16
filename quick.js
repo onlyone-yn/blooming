@@ -87,9 +87,7 @@ $('quickGrid').addEventListener('click', (e) => {
 // 지금 보는 Day를 끝까지 본 것으로 기록 → Day별 암기율이 표시된다 ('다음 Day'나 '선별 끝'을 눌렀을 때만)
 function markQuickDaySeen() {
   const p = me();
-  const d = qs.days[qs.i];
-  const st = p.days[d] || (p.days[d] = { n: 0, good: 0 });
-  st.seen = true;
+  markSeen(p, quickDayWords()); // 이 Day에서 화면에 나온 단어를 모두 '본 단어'로 (단어만이면 숙어는 빠짐)
   pfSave();
 }
 $('quickNext').addEventListener('click', () => {

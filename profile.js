@@ -8,6 +8,21 @@ const PF_KEY = 'blooming-profiles-v1';
 // Day마다 전체 단어 수 (암기율 계산용)
 const DAY_TOTAL = {};
 WORDS.forEach((w) => { DAY_TOTAL[w[0]] = (DAY_TOTAL[w[0]] || 0) + 1; });
+// 단어마다 'Day 안에서 몇 번째'인지 (본 단어 기록용)
+const DAY_IDX = new Map();
+{ const c = {}; WORDS.forEach((w) => { DAY_IDX.set(w, c[w[0]] = (c[w[0]] ?? -1) + 1); }); }
+
+// 본 단어 기록: 카드 테스트에서 표시한 단어, 빠른 선별에서 끝까지 본 Day의 단어
+// p.seen = { Day: [Day 안 순서...] }
+function markSeen(p, words) {
+  p.seen = p.seen || {};
+  for (const w of words) {
+    const arr = p.seen[w[0]] || (p.seen[w[0]] = []);
+    const i = DAY_IDX.get(w);
+    if (!arr.includes(i)) arr.push(i);
+  }
+}
+const seenCount = (p, d) => (p.seen && p.seen[d] ? p.seen[d].length : 0);
 const wkey = (w) => w[0] + '|' + w[1];
 const WORD_BY_KEY = new Map(WORDS.map((w) => [wkey(w), w]));
 
@@ -77,6 +92,7 @@ function pfMark(word, kind) {
   const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
   d.n++;
   if (kind === 'good') d.good++;
+  markSeen(p, [word]);
   // 오답 노트
   // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
   // ok: 오답 노트 단어를 최근 연속으로 맞힌 횟수 (✔ 표시용, 틀리거나 헷갈리면 0)
@@ -137,8 +153,7 @@ function pfResume() {
 // Day 암기율: (Day 단어 수 - 오답 노트에 있는 그 Day 단어 수) / Day 단어 수
 // 예) Day 03 단어 70개 중 오답 노트에 7개 → 90%. 한 번도 안 푼 Day는 빈칸.
 function dayProgress(p, d) {
-  const st = p.days[d];
-  if (!st || (!st.n && !st.seen)) return null; // 카드 테스트나 빠른 선별로 한 번도 안 본 Day는 빈칸
+  if (seenCount(p, d) < DAY_TOTAL[d]) return null; // Day 단어를 다 보기 전에는 % 대신 '본 개수/전체'
   const inNote = Object.keys(p.note).filter((k) => WORD_BY_KEY.has(k) && WORD_BY_KEY.get(k)[0] === d).length;
   return Math.round(((DAY_TOTAL[d] - inNote) / DAY_TOTAL[d]) * 100);
 }
@@ -176,14 +191,15 @@ function renderProfileCard() {
       <div class="day-grid">
         ${DAYS.map((d) => {
           const v = dayProgress(p, d);
-          const pct = v === null ? '' : v + '%';
-          return `<button type="button" class="day-cell ${dayLevel(v)}" data-day="${d}" title="${dayLabel(d)} ${pct}">
+          const seen = seenCount(p, d);
+          const pct = v !== null ? v + '%' : seen ? `${seen}/${DAY_TOTAL[d]}` : '';
+          return `<button type="button" class="day-cell ${v !== null ? dayLevel(v) : seen ? 'part' : ''}" data-day="${d}" title="${dayLabel(d)} ${pct}">
             <b>${d}</b><small>${pct}</small></button>`;
         }).join('')}
       </div>
-      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70</p>
+      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70 (70개를 다 본 Day만)</p>
       <div class="lg-row">
-        <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp">안 함</span>
+        <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp part">보는 중</span>
       </div>
     </div>
     ${pfOK ? '' : '<p class="hint warn">이 앱에서는 기록을 저장할 수 없어요. 사파리·크롬 등 인터넷 앱으로 열어 주세요.</p>'}`;
