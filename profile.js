@@ -224,7 +224,7 @@ function renderProfilePage() {
       <div class="pf-welcome">
         <img src="flower.svg" alt="">
         <h2>프로필을 만들어 주세요</h2>
-        <p class="hint">이름이나 별명으로 프로필을 만들면<br>오답 노트와 Day별 암기율이 저장돼요.</p>
+        <p class="hint">오답 노트와 Day별 암기율이 저장돼요.</p>
       </div>`}
       <p class="pf-warn">⚠️ 항상 <b>같은 방법</b>으로 들어오세요.<br>카톡 ↔ 사파리·크롬은 기록이 따로 저장돼요.</p>
       <div class="pf-info">
