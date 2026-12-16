@@ -15,8 +15,8 @@ function quickStart() {
   const days = [...new Set(words.map((w) => w[0]))].sort((a, b) => a - b);
   if (!days.length) return;
   qs = { days, i: 0, words, picked: new Set() };
+  show('quick'); // 화면에 먼저 보여야 글씨 크기를 잴 수 있다
   renderQuick();
-  show('quick');
 }
 
 function quickDayWords() {
@@ -43,12 +43,24 @@ function renderQuick() {
   $('quickGrid').innerHTML = ws.map((w) => {
     const k = wkey(w), on = qs.picked.has(k);
     return `<button type="button" class="qw ${on ? 'on' : ''}" data-k="${escH(k)}">
-      <span class="qw-en">${on ? '⭐ ' : ''}${escH(w[1])}</span>
+      <span class="qw-en">${escH(w[1])}</span>
       ${on ? `<span class="qw-ko">${escH(w[2])}</span>` : ''}</button>`;
   }).join('');
+  fitWords();
   $('quickCount').innerHTML = `이 Day에서 고른 단어 <b>${dayPicked}</b>개 · 지금까지 <b>${qs.picked.size}</b>개`;
   $('quickPrev').classList.toggle('hidden', qs.i === 0);
   $('quickNext').textContent = last ? '✅ 선별 끝' : '다음 Day →';
+}
+
+// 긴 단어는 칸 너비에 맞을 때까지 글씨를 조금씩 줄인다 (단어 중간에서 끊기지 않게)
+function fitWords() {
+  document.querySelectorAll('#quickGrid .qw-en').forEach((el) => {
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 8.5) {
+      fs -= 0.5;
+      el.style.fontSize = fs + 'px';
+    }
+  });
 }
 
 // 단어 누르기: 오답 노트에 담기 / 빼기

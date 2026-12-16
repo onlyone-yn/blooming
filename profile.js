@@ -119,8 +119,8 @@ function renderProfileCard() {
     </div>
     ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}
     <button type="button" class="btn secondary wide" data-pf="note">📕 오답 노트 · ${noteN}개</button>
-    <details class="pf-days">
-      <summary>📊 Day별 암기율</summary>
+    <div class="pf-days">
+      <h3 class="pf-days-title">📊 Day별 암기율</h3>
       <div class="day-grid">
         ${DAYS.map((d) => {
           const v = dayProgress(p, d);
@@ -135,7 +135,7 @@ function renderProfileCard() {
         <br>Day를 누르면 범위로 골라져요. <b>여러 개</b> 고를 수 있어요.
       </p>
       <p class="pick-line hidden" id="pickLine"></p>
-    </details>
+    </div>
     ${pfOK ? '' : '<p class="hint warn">이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.</p>'}`;
   syncDayPicks();
 }

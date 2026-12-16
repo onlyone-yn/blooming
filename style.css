@@ -397,3 +397,23 @@ button { font-family: inherit; cursor: pointer; }
 }
 .pick-info b { color: var(--accent); }
 #rangeRow.dim { opacity: .4; }
+
+/* Day별 암기율: 접지 않고 항상 표시 */
+.pf-days-title { margin: 6px 0 0; font-size: 16px; color: var(--dark); }
+
+/* 빠른 선별: 한 줄에 3개씩 */
+.quick-card { padding-left: 14px; padding-right: 14px; }
+.quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.qw { padding: 8px 8px; min-height: 40px; border-radius: 9px; }
+.qw-en { font-size: 13.5px; line-height: 1.3; word-break: break-word; overflow-wrap: anywhere; }
+.qw-ko { font-size: 11px; line-height: 1.4; }
+.qw.sm .qw-en { font-size: 12px; }
+.qw.xs .qw-en { font-size: 10.5px; }
+.qw-en { overflow-wrap: normal; word-break: normal; }
+.quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qw { min-width: 0; }
+
+/* 빠른 선별: 고른 단어는 ⭐를 칸 모서리에 (단어 줄바꿈 방지) */
+.qw { position: relative; }
+.qw.on::after { content: '⭐'; position: absolute; top: -7px; right: -4px; font-size: 14px; }
+.qw-en { display: block; white-space: normal; }
