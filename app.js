@@ -124,7 +124,7 @@ function updateCount() {
   $('count').max = n;
   const c = +$('count').value;
   $('countWarn').textContent = n === 0
-    ? (rangeMode === 'pick' ? '위 Day별 암기율 표에서 Day를 선택해 주세요.' : '')
+    ? (rangeMode === 'pick' ? 'Day별 암기율 표에서 Day를 선택해 주세요.' : '')
     : c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
 }
 
@@ -278,7 +278,7 @@ function showResult() {
 // 범위에 단어가 없으면(Day를 안 골랐으면) 안내하고 범위 선택 칸으로 보낸다
 function needWords() {
   if (pool().length) return true;
-  alert(rangeMode === 'pick' ? '먼저 위 Day별 암기율 표에서 Day를 선택해 주세요.' : '선택한 범위에 단어가 없어요.');
+  alert(rangeMode === 'pick' ? '먼저 Day별 암기율 표에서 Day를 선택해 주세요.' : '선택한 범위에 단어가 없어요.');
   $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   return false;
 }
