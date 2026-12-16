@@ -118,7 +118,7 @@ function renderProfileCard() {
       <button type="button" class="chip" data-pf="manage">바꾸기</button>
     </div>
     ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}
-    <button type="button" class="btn secondary wide" data-pf="note">📕 오답 노트 · ${noteN}개</button>
+    <button type="button" class="btn secondary wide" data-pf="note">📕 내 오답 노트 보기 · ${noteN}개 <span class="arrow">→</span></button>
     <div class="pf-days">
       <h3 class="pf-days-title">📊 Day별 암기율</h3>
       <div class="day-grid">
