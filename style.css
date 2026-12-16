@@ -561,3 +561,8 @@ button { font-family: inherit; cursor: pointer; }
 .day-cell.part { background: #fff; border: 1px dashed var(--sub); }
 .day-cell.part small { color: var(--sub); font-size: 8px; letter-spacing: -0.3px; }
 .lgp.part { border: 1px dashed var(--sub); color: var(--sub); font-weight: 500; }
+
+/* 03 문제 개수 제목 오른쪽에 선택된 단어 수 (같은 글씨 크기) */
+.count-h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.pool-inline { font-size: inherit; font-weight: 700; color: var(--dark); white-space: nowrap; }
+.pool-inline b { color: var(--accent); }
