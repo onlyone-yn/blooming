@@ -496,3 +496,7 @@ button { font-family: inherit; cursor: pointer; }
 .lgp.lv1 { background: #fbeaea; border-color: #f0c4c4; color: var(--bad); }
 .lgp.lv2 { background: var(--bg-mid); border-color: var(--point); color: var(--accent); }
 .lgp.lv3 { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* 공지가 제목 아래로 옮겨짐 */
+.hero { padding-bottom: 4px; }
+.notice { margin-top: 12px; }
