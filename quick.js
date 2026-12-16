@@ -4,7 +4,7 @@
    - ⭐로 고르면 오답 노트에 ⭐ 횟수 +1 (없던 단어는 새로 담김). 다시 누르면 이번에 더한 +1만 되돌린다.
    - 중간에 그만둬도 이미 고른 ⭐는 오답 노트에 남는다. */
 
-let qs = null; // { days, i: 지금 보는 Day 순서, picked: 이번에 ⭐로 고른 key, created: 이번에 새로 오답 노트에 담긴 key }
+let qs = null; // { days, i: 지금 보는 Day 순서, picked: 이번에 ⭐로 고른 key, snap: 고르기 전 오답 노트 상태 (취소용) }
 
 function quickStart() {
   if (!me()) {
@@ -14,7 +14,7 @@ function quickStart() {
   if (!needWords()) return;
   const words = pool();
   const days = [...new Set(words.map((w) => w[0]))].sort((a, b) => a - b);
-  qs = { days, i: 0, words, picked: new Set(), created: new Set() };
+  qs = { days, i: 0, words, picked: new Set(), snap: new Map() };
   show('quick'); // 화면에 먼저 보여야 글씨 크기를 잴 수 있다
   renderQuick();
 }
@@ -66,19 +66,16 @@ $('quickGrid').addEventListener('click', (e) => {
   const p = me();
   const k = b.dataset.k;
   if (qs.picked.has(k)) {
-    // 취소: 이번에 더한 ⭐ +1만 되돌린다. 이번에 새로 담긴 단어였으면 다시 뺀다
+    // 취소: 고르기 전 상태로 되돌린다 (이번에 새로 담긴 단어였으면 다시 빠짐)
     qs.picked.delete(k);
-    const x = p.note[k];
-    if (x) {
-      x.save = Math.max(0, x.save - 1);
-      if (qs.created.has(k) && !x.bad && !x.save) delete p.note[k];
-    }
-    qs.created.delete(k);
+    const prev = qs.snap.get(k);
+    if (prev === null) delete p.note[k]; else if (prev) p.note[k] = prev;
+    qs.snap.delete(k);
   } else {
+    // ⭐로 고르기: 오답 노트에 ⭐ (하루 한 번만 세고, 연속 맞힘은 0부터)
     qs.picked.add(k);
-    if (!p.note[k]) { p.note[k] = { bad: 0, save: 0 }; qs.created.add(k); }
-    p.note[k].save++;
-    p.note[k].ok = 0; p.note[k].okDay = null; // 다시 모른다고 골랐으니 연속 맞힘은 0부터
+    qs.snap.set(k, noteSnap(p, k));
+    noteMiss(p, k, 'save');
   }
   pfSave();
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);

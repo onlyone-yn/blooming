@@ -84,56 +84,67 @@ function streak(p) {
   return n;
 }
 
+// 오답 노트에 틀림·헷갈림 기록: 하루에 한 번만 센다
+//  - 같은 날 ❌ ❌ → ❌1, ⭐ ⭐ → ⭐1
+//  - 같은 날 ⭐ 다음 ❌ → ⭐를 ❌로 바꿈, ❌ 다음 ⭐ → ❌ 그대로 (더 모르는 쪽으로)
+//  - 다른 날이면 각각 +1. 그리고 연속 맞힘(✔)은 0부터
+function noteMiss(p, k, kind) {
+  const today = dayKey(Date.now());
+  const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
+  if (x.missDay !== today) {
+    x[kind]++;
+    x.missDay = today;
+    x.missKind = kind;
+  } else if (x.missKind === 'save' && kind === 'bad') {
+    x.save = Math.max(0, x.save - 1);
+    x.bad++;
+    x.missKind = 'bad';
+  }
+  x.ok = 0;
+  x.okDay = null;
+}
+const noteSnap = (p, k) => (p.note[k] ? { ...p.note[k] } : null); // 되돌리기용
+
 function pfMark(word, kind) {
   const p = me();
   if (!p) return;
   const k = wkey(word);
-  // 그 Day를 풀어 본 적이 있는지 (한 번도 안 푼 Day는 암기율 빈칸)
+  // 그 Day를 풀어 본 적이 있는지
   const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
   d.n++;
   if (kind === 'good') d.good++;
   markSeen(p, [word]);
-  // 오답 노트
-  // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
-  // ok: 오답 노트 단어를 연속으로 맞힌 횟수 (✔ 표시용)
-  //  - 테스트에 나와서 맞히면 +1, 단 같은 날은 한 번만 (okDay = 마지막으로 센 날)
-  //  - 테스트에 안 나온 날은 상관없음, 틀리거나 헷갈리면 0부터
-  const prevOk = p.note[k] ? { ok: p.note[k].ok || 0, okDay: p.note[k].okDay || null } : undefined;
-  const today = dayKey(Date.now());
+  // 오답 노트 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
+  // ok: 연속 맞힘 횟수 — 테스트에 나와서 맞히면 +1, 같은 날은 한 번만, 안 나온 날은 상관없음
+  const prev = noteSnap(p, k);
   if (kind !== 'good') {
-    const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
-    x[kind]++;
-    x.ok = 0;
-    x.okDay = null;
-  } else if (p.note[k] && p.note[k].okDay !== today) {
+    noteMiss(p, k, kind);
+  } else if (p.note[k] && p.note[k].okDay !== dayKey(Date.now())) {
     p.note[k].ok = (p.note[k].ok || 0) + 1;
-    p.note[k].okDay = today;
+    p.note[k].okDay = dayKey(Date.now());
   }
   // 이어서 풀기
   if (p.session) p.session.marks.push([k, kind]);
   pfSave();
-  return prevOk;
+  return prev;
 }
-// 카드 테스트에서 방금 누른 표시를 되돌린다: 암기율 기록, 오답 노트 횟수, 이어서 풀기 기록을 원래대로
-function pfUnmark(word, kind, prevOk) {
+// 카드 테스트에서 방금 누른 표시를 되돌린다: 암기율 기록, 오답 노트, 이어서 풀기 기록을 원래대로
+function pfUnmark(word, kind, prev) {
   const p = me();
   if (!p) return;
   const k = wkey(word);
   const d = p.days[word[0]];
   if (d) { d.n = Math.max(0, d.n - 1); if (kind === 'good') d.good = Math.max(0, d.good - 1); }
-  if (kind !== 'good' && p.note[k]) {
+  if (prev === null) delete p.note[k];            // 이번 표시로 처음 들어온 단어
+  else if (prev && typeof prev === 'object') p.note[k] = prev; // 표시 전 상태로
+  else if (kind !== 'good' && p.note[k]) {        // (예전 방식 기록) 횟수만 1 빼기
     const x = p.note[k];
     x[kind] = Math.max(0, x[kind] - 1);
-    if (!x.bad && !x.save) delete p.note[k]; // 이번 표시로만 들어온 단어였으면 다시 뺀다
-  }
-  if (p.note[k] && prevOk !== undefined) { // 연속 맞힘 횟수도 원래대로
-    if (typeof prevOk === 'object') { p.note[k].ok = prevOk.ok; p.note[k].okDay = prevOk.okDay; }
-    else p.note[k].ok = prevOk;
+    if (!x.bad && !x.save) delete p.note[k];
   }
   if (p.session && p.session.marks.length) p.session.marks.pop();
   pfSave();
 }
-
 function pfFinish() {
   const p = me();
   if (!p) return;
