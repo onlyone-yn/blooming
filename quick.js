@@ -28,11 +28,6 @@ function renderQuick() {
   const p = me();
   const d = qs.days[qs.i];
   const ws = quickDayWords();
-  // 이미 오답 노트에 있는 단어는 골라진 상태로 시작
-  // 이 Day를 한 번 본 것으로 기록 → Day별 암기율이 표시된다
-  const st = p.days[d] || (p.days[d] = { n: 0, good: 0 });
-  st.seen = true;
-  pfSave();
 
   const last = qs.i === qs.days.length - 1;
   const dayPicked = ws.filter((w) => qs.picked.has(wkey(w))).length;
@@ -89,7 +84,16 @@ $('quickGrid').addEventListener('click', (e) => {
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
 });
 
+// 지금 보는 Day를 끝까지 본 것으로 기록 → Day별 암기율이 표시된다 ('다음 Day'나 '선별 끝'을 눌렀을 때만)
+function markQuickDaySeen() {
+  const p = me();
+  const d = qs.days[qs.i];
+  const st = p.days[d] || (p.days[d] = { n: 0, good: 0 });
+  st.seen = true;
+  pfSave();
+}
 $('quickNext').addEventListener('click', () => {
+  markQuickDaySeen();
   if (qs.i < qs.days.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
   // 선별 끝: 고른 단어로 바로 카드 테스트 할지, 첫 화면으로 갈지 고르기
   renderProfileCard();
