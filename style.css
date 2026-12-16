@@ -422,3 +422,21 @@ button { font-family: inherit; cursor: pointer; }
 .range-seg { display: flex; width: 100%; margin-bottom: 12px; }
 .range-seg button { flex: 1; padding: 9px 6px; font-size: 14px; }
 .pick-hint { margin: 0 0 8px; line-height: 1.6; }
+
+/* 오답 노트: 테스트할 Day 표, 접히는 단어 목록 */
+.note-pick-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; color: var(--dark); }
+.note-grid .day-cell.nd small { color: var(--bad); font-weight: 700; font-size: 10px; }
+.note-grid .day-cell.nd.sel { background: var(--accent); border-color: var(--accent); }
+.note-grid .day-cell.nd.sel b, .note-grid .day-cell.nd.sel small { color: #fff; }
+.note-grid .day-cell.nd.empty { opacity: .35; border-style: dashed; }
+.note-legend { font-size: 12px; margin: 8px 0 0; }
+.note-list-title { margin: 0; }
+.pg-head { display: flex; align-items: center; justify-content: space-between; }
+.note-day-row {
+  display: flex; justify-content: space-between; align-items: center; width: 100%;
+  background: #fff; border: none; border-bottom: 1px solid var(--line); padding: 12px 2px; font-size: 15px; color: var(--dark);
+}
+.note-day-row.open { border-bottom: 2px solid var(--bg-mid); }
+.note-day-row .chev { color: var(--sub); font-size: 12px; }
+.note-nav .btn { width: 100%; }
+.note-nav .btn:disabled { opacity: .5; }

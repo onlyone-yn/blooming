@@ -236,41 +236,61 @@ function noteByDay(p) {
   return new Map([...by.entries()].sort((a, b) => a[0] - b[0]));
 }
 
+let noteOpen = new Set(); // 단어 목록에서 펼쳐 둔 Day
+
 function renderNotePage(fresh) {
   const p = me();
   if (!p) return;
   const by = noteByDay(p);
   const days = [...by.keys()];
-  if (fresh) noteSel = new Set(days);                          // 처음 열면 모든 Day 선택
+  if (fresh) { noteSel = new Set(days); noteOpen = new Set(); } // 처음 열면 모든 Day 선택, 목록은 모두 접기
   noteSel = new Set([...noteSel].filter((d) => by.has(d)));    // 비워진 Day는 선택에서 뺀다
   const total = [...by.values()].reduce((s, r) => s + r.length, 0);
   const picked = days.filter((d) => noteSel.has(d)).reduce((s, d) => s + by.get(d).length, 0);
+  const allPicked = days.length && days.every((d) => noteSel.has(d));
   $('notePage').innerHTML = `
+    <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
       <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>
       ${total ? `
-        <div class="note-pick">
-          <div class="pg-head"><b>테스트할 Day</b>
-            <button type="button" class="chip" data-note-all="1">${picked === total ? '모두 해제' : '모두 선택'}</button></div>
-          <div class="nd-chips">
-            ${days.map((d) => `<button type="button" class="nd-chip ${noteSel.has(d) ? 'on' : ''}" data-note-day="${d}">
-              ${dayLabel(d)} <span>${by.get(d).length}</span></button>`).join('')}
-          </div>
+        <div class="pg-head note-pick-head"><b>테스트할 Day</b>
+          <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
+        <div class="day-grid note-grid">
+          ${DAYS.map((d) => {
+            const n = by.has(d) ? by.get(d).length : 0;
+            return n
+              ? `<button type="button" class="day-cell nd ${noteSel.has(d) ? 'sel' : ''}" data-note-day="${d}"><b>${d}</b><small>${n}</small></button>`
+              : `<span class="day-cell nd empty"><b>${d}</b><small></small></span>`;
+          }).join('')}
         </div>
-        <button type="button" class="btn primary wide" data-note-test="1" ${picked ? '' : 'disabled'}>
-          ${picked ? `선택한 Day 오답 테스트 (${picked}개)` : '테스트할 Day를 골라 주세요'}</button>
-        ${days.map((d) => `
-          <h3 class="note-day">${dayLabel(d)} <span>${by.get(d).length}개</span></h3>
-          <table class="review-table note-table"><tbody>
-            ${by.get(d).map((r) => `<tr>
-              <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
-                <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
-              <td class="en">${escH(r.w[1])}</td>
-              <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
-          </tbody></table>`).join('')}` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트를 풀면 채워져요.</p>'}
-      <button type="button" class="btn secondary wide" data-back="1">돌아가기</button>
-    </div>`;
+        <p class="hint note-legend">숫자 아래는 그 Day의 오답 개수예요. 누르면 고르기 / 빼기.</p>
+      ` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트나 빠른 선별을 하면 채워져요.</p>'}
+    </div>
+    ${total ? `
+    <div class="card">
+      <div class="pg-head"><h2 class="note-list-title">단어 목록</h2>
+        <button type="button" class="chip" data-note-openall="1">${noteOpen.size === days.length ? '모두 접기' : '모두 펼치기'}</button></div>
+      ${days.map((d) => {
+        const open = noteOpen.has(d);
+        return `
+        <button type="button" class="note-day-row ${open ? 'open' : ''}" data-note-open="${d}">
+          <span><b>${dayLabel(d)}</b> <span class="muted">${by.get(d).length}개</span></span>
+          <span class="chev">${open ? '▲' : '▼'}</span>
+        </button>
+        ${open ? `<table class="review-table note-table"><tbody>
+          ${by.get(d).map((r) => `<tr>
+            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
+              <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
+            <td class="en">${escH(r.w[1])}</td>
+            <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
+        </tbody></table>` : ''}`;
+      }).join('')}
+    </div>
+    <div class="quick-nav note-nav">
+      <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}>
+        ${picked ? `선택한 Day 오답 테스트 (${picked}개)` : '테스트할 Day를 골라 주세요'}</button>
+    </div>` : ''}`;
   show('notePage');
 }
 
@@ -289,6 +309,14 @@ $('notePage').addEventListener('click', (e) => {
   } else if (day) {
     const d = +day.dataset.noteDay;
     noteSel.has(d) ? noteSel.delete(d) : noteSel.add(d);
+    rerenderNote();
+  } else if (e.target.closest('[data-note-open]')) {
+    const d = +e.target.closest('[data-note-open]').dataset.noteOpen;
+    noteOpen.has(d) ? noteOpen.delete(d) : noteOpen.add(d);
+    rerenderNote();
+  } else if (e.target.closest('[data-note-openall]')) {
+    const days = [...noteByDay(p).keys()];
+    noteOpen = noteOpen.size === days.length ? new Set() : new Set(days);
     rerenderNote();
   } else if (e.target.closest('[data-note-all]')) {
     const days = [...noteByDay(p).keys()];
