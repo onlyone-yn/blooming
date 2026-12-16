@@ -321,7 +321,7 @@ function renderNotePage(fresh) {
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br><span class="okb strong">✔3</span> = 3번 연속 맞힘 → 빼도 좋아요</p>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br>참고: <span class="okb strong">✔3</span> = 3번 연속 맞힘</p>
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
