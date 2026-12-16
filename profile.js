@@ -326,6 +326,7 @@ function noteByDay(p) {
 }
 
 let noteOpen = new Set(); // 단어 목록에서 펼쳐 둔 Day
+let noteHelp = false;      // 오답 노트 설명(?) 펼침
 
 function renderNotePage(fresh) {
   const p = me();
@@ -340,8 +341,9 @@ function renderNotePage(fresh) {
   $('notePage').innerHTML = `
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
-      <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br>참고: 하루 결과는 <b>가장 나빴던 것 하나</b>만 기록<br>(❌ > ⭐ > ⭕)<br><span class="okb strong">✔3</span> = 서로 다른 날 3번 연속 맞힘</p>
+      <h2 class="note-title">📕 오답 노트 <span class="muted">${total}개</span>
+        <button type="button" class="help-btn ${noteHelp ? 'on' : ''}" data-note-help="1" aria-label="설명 보기">?</button></h2>
+      ${noteHelp ? `<p class="hint note-help">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br>하루 결과는 <b>가장 나빴던 것 하나</b>만 기록돼요.<br>기록 우선순위: ❌ > ⭐ > ⭕<br><span class="okb strong">✔3</span> = 서로 다른 날 3번 연속 맞힘</p>` : ''}
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
@@ -405,6 +407,9 @@ $('notePage').addEventListener('click', (e) => {
   } else if (day) {
     const d = +day.dataset.noteDay;
     noteSel.has(d) ? noteSel.delete(d) : noteSel.add(d);
+    rerenderNote();
+  } else if (e.target.closest('[data-note-help]')) {
+    noteHelp = !noteHelp;
     rerenderNote();
   } else if (e.target.closest('[data-note-open]')) {
     const d = +e.target.closest('[data-note-open]').dataset.noteOpen;
