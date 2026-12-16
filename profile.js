@@ -95,14 +95,19 @@ function pfMark(word, kind) {
   markSeen(p, [word]);
   // 오답 노트
   // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
-  // ok: 오답 노트 단어를 최근 연속으로 맞힌 횟수 (✔ 표시용, 틀리거나 헷갈리면 0)
-  const prevOk = p.note[k] ? (p.note[k].ok || 0) : undefined;
+  // ok: 오답 노트 단어를 연속으로 맞힌 횟수 (✔ 표시용)
+  //  - 테스트에 나와서 맞히면 +1, 단 같은 날은 한 번만 (okDay = 마지막으로 센 날)
+  //  - 테스트에 안 나온 날은 상관없음, 틀리거나 헷갈리면 0부터
+  const prevOk = p.note[k] ? { ok: p.note[k].ok || 0, okDay: p.note[k].okDay || null } : undefined;
+  const today = dayKey(Date.now());
   if (kind !== 'good') {
     const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
     x[kind]++;
     x.ok = 0;
-  } else if (p.note[k]) {
+    x.okDay = null;
+  } else if (p.note[k] && p.note[k].okDay !== today) {
     p.note[k].ok = (p.note[k].ok || 0) + 1;
+    p.note[k].okDay = today;
   }
   // 이어서 풀기
   if (p.session) p.session.marks.push([k, kind]);
@@ -121,7 +126,10 @@ function pfUnmark(word, kind, prevOk) {
     x[kind] = Math.max(0, x[kind] - 1);
     if (!x.bad && !x.save) delete p.note[k]; // 이번 표시로만 들어온 단어였으면 다시 뺀다
   }
-  if (p.note[k] && prevOk !== undefined) p.note[k].ok = prevOk; // 연속 맞힘 횟수도 원래대로
+  if (p.note[k] && prevOk !== undefined) { // 연속 맞힘 횟수도 원래대로
+    if (typeof prevOk === 'object') { p.note[k].ok = prevOk.ok; p.note[k].okDay = prevOk.okDay; }
+    else p.note[k].ok = prevOk;
+  }
   if (p.session && p.session.marks.length) p.session.marks.pop();
   pfSave();
 }
@@ -197,7 +205,7 @@ function renderProfileCard() {
             <b>${d}</b><small>${pct}</small></button>`;
         }).join('')}
       </div>
-      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70 (70개를 다 본 Day만)</p>
+      <p class="hint day-legend">% = 오답 노트에 없는 단어 ÷ 70 (70개를 다 본 Day만 표시)</p>
       <div class="lg-row">
         <span class="lgp lv3">90% 이상</span><span class="lgp lv2">80~89%</span><span class="lgp lv1">80% 미만</span><span class="lgp part">보는 중</span>
       </div>
@@ -321,7 +329,7 @@ function renderNotePage(fresh) {
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br>참고: <span class="okb strong">✔3</span> = 3번 연속 맞힘</p>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br>참고: <span class="okb strong">✔3</span> = 서로 다른 날 3번 연속 맞힘</p>
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
