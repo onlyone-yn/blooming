@@ -505,3 +505,8 @@ button { font-family: inherit; cursor: pointer; }
 .type-row { margin-top: 20px; gap: 8px; justify-content: space-between; }
 .inline-h2 { margin: 0 !important; white-space: nowrap; }
 .type-row .seg button { padding: 7px 11px; font-size: 14px; }
+
+/* 02 출제 단어: 세 칸 같은 너비 */
+.type-row .seg { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; max-width: 230px; }
+.type-row .seg button { padding: 7px 0; text-align: center; }
+.type-row .seg button + button { border-left: 2px solid var(--point); }
