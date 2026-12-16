@@ -92,11 +92,11 @@ $('quickNext').addEventListener('click', () => {
   renderProfileCard();
   const picked = qs.words.filter((w) => qs.picked.has(wkey(w)));
   if (!picked.length) { alert('선별 끝! 이번에 고른 단어가 없어요.'); show('home'); return; }
-  if (confirm(`선별 끝! ⭐ ${picked.length}개를 오답 노트에 추가했어요.\n\n방금 고른 ${picked.length}개로 바로 카드 테스트할까요?\n(취소를 누르면 첫 화면으로 가요)`)) {
-    startQuiz(shuffle(picked));
-  } else {
-    show('home');
-  }
+  // 끝 창: [카드 테스트하기] [처음으로]
+  $('quickDoneText').innerHTML = `⭐ <b>${picked.length}개</b>를 오답 노트에 추가했어요.<br>방금 고른 단어로 바로 테스트해 볼까요?`;
+  $('quickDone').classList.remove('hidden');
+  $('quickDoneTest').onclick = () => { $('quickDone').classList.add('hidden'); startQuiz(shuffle(picked)); };
+  $('quickDoneHome').onclick = () => { $('quickDone').classList.add('hidden'); show('home'); };
 });
 $('quickPrev').addEventListener('click', () => {
   if (qs.i > 0) { qs.i--; renderQuick(); window.scrollTo(0, 0); }
