@@ -119,7 +119,8 @@ function pfMark(word, kind) {
   const prev = noteSnap(p, k);
   if (kind !== 'good') {
     noteMiss(p, k, kind);
-  } else if (p.note[k] && p.note[k].okDay !== dayKey(Date.now())) {
+  } else if (p.note[k] && p.note[k].okDay !== dayKey(Date.now()) && p.note[k].missDay !== dayKey(Date.now())) {
+    // 그날 ❌·⭐가 한 번이라도 있었으면 그날의 ⭕는 세지 않는다 (그날 결과 = 가장 나빴던 것: ❌ > ⭐ > ⭕)
     p.note[k].ok = (p.note[k].ok || 0) + 1;
     p.note[k].okDay = dayKey(Date.now());
   }
