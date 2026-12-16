@@ -10,18 +10,18 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261217q" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261217r" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217q">
+<link rel="stylesheet" href="style.css?v=20261217r">
 </head>
 <body>
 
 <!-- 1. 시작 화면 -->
 <section id="home" class="screen">
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261217q" alt="">
+    <img class="logo" src="flower.svg?v=20261217r" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
   </header>
@@ -29,7 +29,7 @@
   <!-- 공지: 문구와 범위(data-from, data-to), 출제 단어(data-type: idiom 숙어만 / word 단어만 / all 전체)만 바꾸면 된다. 공지를 숨기려면 class에 hidden 추가 -->
   <div id="notice" class="notice" data-from="16" data-to="30" data-type="word">
     <p class="notice-text">📢 12/18(금) 1차 복습 16~30 (단어만)</p>
-    <button type="button" class="notice-btn">범위 선택</button>
+    <button type="button" class="notice-btn">이 범위 선택</button>
   </div>
 
   <div id="profileCard" class="card profile-card"></div>
@@ -43,7 +43,7 @@
     <div id="pickBox">
       <p class="hint pick-hint">위 <b>Day별 암기율</b> 표에서 원하는 Day를 누르세요.<br>여러 개를 고를 수 있어요.</p>
       <div class="pick-info">
-        <span>고른 Day: <b id="pickText">아직 없어요</b></span>
+        <span>선택한 Day: <b id="pickText">아직 없어요</b></span>
         <button type="button" class="chip hidden" id="pickClear">해제</button>
       </div>
     </div>
@@ -53,17 +53,17 @@
       <label>끝 <select id="dayTo"></select></label>
     </div>
     <div class="type-row">
-      <span class="type-label">출제 단어</span>
+      <h2 class="inline-h2"><span class="step">02</span> 출제 단어</h2>
       <div class="seg" id="typeSeg">
         <button type="button" data-type="idiom">숙어만</button>
         <button type="button" data-type="word">단어만</button>
         <button type="button" data-type="all" class="on">전체</button>
       </div>
     </div>
-    <p class="hint type-hint"><b>숙어만:</b> 구동사·숙어만 나와요 ex) back up<br><b>단어만:</b> 숙어를 뺀 나머지 단어만 나와요</p>
+    <p class="hint type-hint"><b>숙어만:</b> 구동사·숙어만 나와요 ex) back up<br><b>단어만:</b> 구동사·숙어를 뺀 나머지 단어만 나와요</p>
     <p class="hint">선택된 단어: <b id="poolCount">0</b>개</p>
 
-    <h2><span class="step">02</span> 문제 개수</h2>
+    <h2><span class="step">03</span> 문제 개수</h2>
     <div class="row count-row">
       <div class="stepper">
         <button class="step-btn" data-d="-10">−10</button>
@@ -79,9 +79,9 @@
     <p class="hint warn" id="countWarn"></p>
   </div>
 
-  <button id="quickStart" class="btn primary wide quick-btn">⚡ 빠른 선별<small>Day별로 모르는 단어만 골라 오답 노트에 담기</small></button>
+  <button id="quickStart" class="btn primary wide quick-btn">⚡ 빠른 선별<small>Day별로 모르는 단어만 선택해 오답 노트에 담기</small></button>
   <div class="actions">
-    <button id="startTest" class="btn primary sub-btn">🃏 카드 테스트<small>고른 범위에서 원하는 개수만큼 랜덤으로 출제</small></button>
+    <button id="startTest" class="btn primary sub-btn">🃏 카드 테스트<small>선택한 범위에서 원하는 개수만큼 랜덤으로 출제</small></button>
     <button id="makeSheet" class="btn secondary sub-btn">🖨️ 시험지 만들기<small>시험지와 답안지 인쇄 · PDF 저장</small></button>
   </div>
 </section>
@@ -187,10 +187,10 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261217q"></script>
-<script src="app.js?v=20261217q"></script>
-<script src="review-image.js?v=20261217q"></script>
-<script src="profile.js?v=20261217q"></script>
-<script src="quick.js?v=20261217q"></script>
+<script src="words.js?v=20261217r"></script>
+<script src="app.js?v=20261217r"></script>
+<script src="review-image.js?v=20261217r"></script>
+<script src="profile.js?v=20261217r"></script>
+<script src="quick.js?v=20261217r"></script>
 </body>
 </html>

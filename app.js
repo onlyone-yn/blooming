@@ -103,7 +103,7 @@ function updateCount() {
   $('count').max = n;
   const c = +$('count').value;
   $('countWarn').textContent = n === 0
-    ? (rangeMode === 'pick' ? '위 Day별 암기율 표에서 Day를 골라 주세요.' : '')
+    ? (rangeMode === 'pick' ? '위 Day별 암기율 표에서 Day를 선택해 주세요.' : '')
     : c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
 }
 
