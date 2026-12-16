@@ -520,3 +520,8 @@ button { font-family: inherit; cursor: pointer; }
 .okb.strong { background: var(--good); color: #fff; }
 .note-nav { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
 .note-nav .btn { width: auto; padding: 14px 8px; font-size: 16px; }
+
+/* 양면 인쇄용 빈 페이지: 화면에서만 안내 글자, 인쇄하면 완전히 빈 종이 */
+.blank-page { display: flex; align-items: center; justify-content: center; }
+.blank-page p { color: #bbb; font-size: 12pt; border: 2px dashed #ddd; border-radius: 10px; padding: 10px 18px; }
+@media print { .blank-page p { display: none; } }

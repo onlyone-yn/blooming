@@ -333,7 +333,10 @@ function buildPages(words, kind) {
 let noteSheet = null; // { words, label }
 function makeSheet() {
   const words = noteSheet ? shuffle(noteSheet.words) : shuffle(pool()).slice(0, wantedCount());
-  $('pages').innerHTML = buildPages(words, 'test') + buildPages(words, 'answer');
+  // 시험지 쪽수가 홀수면 빈 페이지를 한 장 넣어서, 양면 인쇄 때 답안지가 새 종이에서 시작하게 한다
+  const testPages = Math.ceil(words.length / TEST_PER_PAGE);
+  const blank = testPages % 2 ? '<div class="page blank-page"><p>양면 인쇄용 빈 페이지</p></div>' : '';
+  $('pages').innerHTML = buildPages(words, 'test') + blank + buildPages(words, 'answer');
   show('sheet');
 }
 function makeNoteSheet(words, label) {
@@ -416,7 +419,7 @@ $('notice').addEventListener('click', (e) => {
   if (DAYS.includes(b)) $('dayTo').value = b;
   if (n > 0) $('count').value = n;
   const days = (q.get('days') || '').split(',').map(Number).filter((d) => DAYS.includes(d));
-  if (days.length) { setPickDays(days); setRangeMode('pick'); }
+  if (days.length) { setPickDays(days); setRangeMode('pick'); } else setRangeMode('range'); // 연속 범위로 만든 시험지
   if (['idiom', 'word'].includes(q.get('type'))) setWordType(q.get('type'));
   updateCount();
   makeSheet();
