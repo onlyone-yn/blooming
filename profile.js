@@ -167,7 +167,6 @@ function renderProfilePage() {
       <div class="pf-info">
         <p>• 기록은 <b>지금 쓰는 휴대폰 브라우저에만</b> 저장돼요.</p>
         <p>• 다른 휴대폰에서는 기록이 이어지지 않아요.</p>
-        <p>• 한 휴대폰을 여러 명이 쓰면 각자 프로필을 만들어 주세요.</p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
       ${pfdb.profiles.length ? pfdb.profiles.map((p) => `
