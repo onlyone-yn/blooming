@@ -8,7 +8,7 @@ let qs = null; // { days, i: 지금 보는 Day 순서, picked: 이번에 ⭐로 
 
 function quickStart() {
   if (!me()) {
-    if (confirm('모르는 단어를 오답 노트에 담으려면 프로필이 필요해요.\n프로필을 만들까요?')) renderProfilePage();
+    if (confirm('모르는 단어를 오답 노트에 추가하려면 프로필이 필요해요.\n프로필을 만들까요?')) renderProfilePage();
     return;
   }
   if (!needWords()) return;
