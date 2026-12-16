@@ -1,10 +1,10 @@
-/* ⚡ 빠른 선별: Day별 단어 목록에서 모르는 단어만 눌러 오답 노트에 바로 담는다.
+/* ⚡ 빠른 선별: 카드 테스트의 간단 버전. Day별 단어 목록에서 모르는 단어만 ⭐로 고른다.
    - 고른 범위·출제 단어(숙어만/단어만/전체)를 그대로 따른다.
-   - 누르면 바로 오답 노트에 담기고(⭐), 다시 누르면 빠진다. 중간에 그만둬도 고른 단어는 남는다.
-   - 이미 오답 노트에 있는 단어는 처음부터 골라진 상태로 보인다.
-   - 오답 노트가 필요해서 프로필이 있어야 쓸 수 있다. */
+   - 매번 새로 시작한다 (오답 노트에 있는 단어도 미리 골라져 있지 않음).
+   - ⭐로 고르면 오답 노트에 ⭐ 횟수 +1 (없던 단어는 새로 담김). 다시 누르면 이번에 더한 +1만 되돌린다.
+   - 중간에 그만둬도 이미 고른 ⭐는 오답 노트에 남는다. */
 
-let qs = null; // { days: [Day 번호...], i: 지금 보는 Day 순서, picked: 이번에 본 단어 중 골라진 key 집합 }
+let qs = null; // { days, i: 지금 보는 Day 순서, picked: 이번에 ⭐로 고른 key, created: 이번에 새로 오답 노트에 담긴 key }
 
 function quickStart() {
   if (!me()) {
@@ -14,7 +14,7 @@ function quickStart() {
   const words = pool();
   const days = [...new Set(words.map((w) => w[0]))].sort((a, b) => a - b);
   if (!days.length) return;
-  qs = { days, i: 0, words, picked: new Set() };
+  qs = { days, i: 0, words, picked: new Set(), created: new Set() };
   show('quick'); // 화면에 먼저 보여야 글씨 크기를 잴 수 있다
   renderQuick();
 }
@@ -29,7 +29,6 @@ function renderQuick() {
   const d = qs.days[qs.i];
   const ws = quickDayWords();
   // 이미 오답 노트에 있는 단어는 골라진 상태로 시작
-  ws.forEach((w) => { if (p.note[wkey(w)]) qs.picked.add(wkey(w)); });
   // 이 Day를 한 번 본 것으로 기록 → Day별 암기율이 표시된다
   const st = p.days[d] || (p.days[d] = { n: 0, good: 0 });
   st.seen = true;
@@ -70,12 +69,18 @@ $('quickGrid').addEventListener('click', (e) => {
   const p = me();
   const k = b.dataset.k;
   if (qs.picked.has(k)) {
+    // 취소: 이번에 더한 ⭐ +1만 되돌린다. 이번에 새로 담긴 단어였으면 다시 뺀다
     qs.picked.delete(k);
-    delete p.note[k];
+    const x = p.note[k];
+    if (x) {
+      x.save = Math.max(0, x.save - 1);
+      if (qs.created.has(k) && !x.bad && !x.save) delete p.note[k];
+    }
+    qs.created.delete(k);
   } else {
     qs.picked.add(k);
-    const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
-    x.save++;
+    if (!p.note[k]) { p.note[k] = { bad: 0, save: 0 }; qs.created.add(k); }
+    p.note[k].save++;
   }
   pfSave();
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
@@ -85,7 +90,7 @@ $('quickNext').addEventListener('click', () => {
   if (qs.i < qs.days.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
   // 선별 끝: 오답 노트로
   renderProfileCard();
-  alert(`선별 끝! 오답 노트에 ${qs.picked.size}개가 담겨 있어요.`);
+  alert(`선별 끝! 이번에 ⭐ ${qs.picked.size}개를 오답 노트에 추가했어요.`);
   renderNotePage(true);
 });
 $('quickPrev').addEventListener('click', () => {
