@@ -596,3 +596,11 @@ button { font-family: inherit; cursor: pointer; }
 .range-head .range-seg button + button { border-left: 2px solid var(--point); }
 .pick-empty { margin: 0 0 4px; font-size: 13.5px; }
 .pick-empty b { color: inherit; }
+
+/* 빨간 안내는 직접 고르기 바로 아래 */
+.pick-warn { margin: -4px 0 0; font-size: 13.5px; }
+/* 연속 범위 선택 창: 작게, 연보라 상자 안에 */
+#rangeRow { background: var(--bg-light); border-radius: 12px; padding: 8px 12px; gap: 6px; justify-content: center; flex-wrap: nowrap; }
+#rangeRow label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+#rangeRow select { padding: 4px 4px 4px 8px; font-size: 15px; border-radius: 8px; border-color: var(--bg-mid); }
+#rangeRow .tilde { font-size: 15px; }

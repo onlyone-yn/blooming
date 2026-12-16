@@ -129,8 +129,8 @@ function updateCount() {
   $('poolCount').textContent = n;
   $('count').max = n;
   const c = +$('count').value;
-  $('countWarn').textContent = n === 0
-    ? (rangeMode === 'pick' ? 'Day별 암기율 표에서 Day를 선택해 주세요.' : '')
+  $('pickWarn').classList.toggle('hidden', !(rangeMode === 'pick' && pickDays.size === 0));
+  $('countWarn').textContent = n === 0 ? ''
     : c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
 }
 
