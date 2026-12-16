@@ -79,16 +79,22 @@ function pfMark(word, kind) {
   if (kind === 'good') d.good++;
   // 오답 노트
   // 오답 노트: 틀림·헷갈림이면 넣는다 (맞혀도 자동으로 빠지지 않음, 학생이 '빼기'로 정리)
+  // ok: 오답 노트 단어를 최근 연속으로 맞힌 횟수 (✔ 표시용, 틀리거나 헷갈리면 0)
+  const prevOk = p.note[k] ? (p.note[k].ok || 0) : undefined;
   if (kind !== 'good') {
     const x = p.note[k] || (p.note[k] = { bad: 0, save: 0 });
     x[kind]++;
+    x.ok = 0;
+  } else if (p.note[k]) {
+    p.note[k].ok = (p.note[k].ok || 0) + 1;
   }
   // 이어서 풀기
   if (p.session) p.session.marks.push([k, kind]);
   pfSave();
+  return prevOk;
 }
 // 카드 테스트에서 방금 누른 표시를 되돌린다: 암기율 기록, 오답 노트 횟수, 이어서 풀기 기록을 원래대로
-function pfUnmark(word, kind) {
+function pfUnmark(word, kind, prevOk) {
   const p = me();
   if (!p) return;
   const k = wkey(word);
@@ -99,6 +105,7 @@ function pfUnmark(word, kind) {
     x[kind] = Math.max(0, x[kind] - 1);
     if (!x.bad && !x.save) delete p.note[k]; // 이번 표시로만 들어온 단어였으면 다시 뺀다
   }
+  if (p.note[k] && prevOk !== undefined) p.note[k].ok = prevOk; // 연속 맞힘 횟수도 원래대로
   if (p.session && p.session.marks.length) p.session.marks.pop();
   pfSave();
 }
@@ -297,7 +304,7 @@ function renderNotePage(fresh) {
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2>📕 오답 노트 <span class="muted">${total}개</span></h2>
-      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.<br><span class="okb strong">✔ 2번 연속 맞힘</span> 이상이면 빼도 좋아요.</p>
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
@@ -327,14 +334,15 @@ function renderNotePage(fresh) {
           ${by.get(d).map((r) => `<tr>
             <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}
               <button type="button" class="note-del" data-remove="${escH(wkey(r.w))}">빼기</button></td>
-            <td class="en">${escH(r.w[1])}</td>
+            <td class="en">${escH(r.w[1])}${r.ok ? `<span class="okb ${r.ok >= 2 ? 'strong' : ''}">✔ ${r.ok}번 연속 맞힘</span>` : ''}</td>
             <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
         </tbody></table>` : ''}`;
       }).join('')}
     </div>
     <div class="quick-nav note-nav">
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}>
-        ${picked ? `선택한 Day 오답 테스트 (${picked}개)` : '테스트할 Day를 골라 주세요'}</button>
+        ${picked ? `🃏 오답 테스트 (${picked}개)` : 'Day를 골라 주세요'}</button>
+      <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}>📄 시험지</button>
     </div>` : ''}`;
   show('notePage');
 }
@@ -367,6 +375,10 @@ $('notePage').addEventListener('click', (e) => {
     const days = [...noteByDay(p).keys()];
     noteSel = noteSel.size === days.length ? new Set() : new Set(days);
     rerenderNote();
+  } else if (e.target.closest('[data-note-sheet]')) {
+    const days = [...noteSel].sort((a, b) => a - b);
+    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    if (words.length) makeNoteSheet(words, `오답 노트 Day ${dayListText(days)}`);
   } else if (e.target.closest('[data-note-test]')) {
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
     if (words.length) startQuiz(shuffle(words));

@@ -180,7 +180,7 @@ function reveal() {
 function undoMark() {
   if (!quiz || !quiz.marks.length) return;
   const m = quiz.marks.pop();
-  pfUnmark(m.word, m.kind);
+  pfUnmark(m.word, m.kind, m.prevOk);
   quiz.i--;
   renderCard();
   reveal();
@@ -188,8 +188,8 @@ function undoMark() {
 
 function mark(kind) {
   if (!quiz.revealed) return;
-  quiz.marks.push({ word: quiz.words[quiz.i], kind });
-  pfMark(quiz.words[quiz.i], kind); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
+  const prevOk = pfMark(quiz.words[quiz.i], kind); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
+  quiz.marks.push({ word: quiz.words[quiz.i], kind, prevOk });
   quiz.i++;
   if (quiz.i >= quiz.words.length) showResult();
   else renderCard();
@@ -300,7 +300,7 @@ function pageHead(kind, total) {
   return `
     <div class="page-head">
       <div class="title-row">
-        <h3>Self-Check <span class="range">${esc(rangeText())}</span></h3>
+        <h3>Self-Check <span class="range">${esc(noteSheet ? noteSheet.label : rangeText())}</span></h3>
         <span class="tag">${kind === 'test' ? '시험지' : '답안지'}</span>
       </div>
       <div class="info-row">
@@ -329,15 +329,21 @@ function buildPages(words, kind) {
   }).join('');
 }
 
+// 오답 노트로 만든 시험지: 정해진 단어 목록과 머리글 (null이면 보통 시험지)
+let noteSheet = null; // { words, label }
 function makeSheet() {
-  const words = shuffle(pool()).slice(0, wantedCount());
+  const words = noteSheet ? shuffle(noteSheet.words) : shuffle(pool()).slice(0, wantedCount());
   $('pages').innerHTML = buildPages(words, 'test') + buildPages(words, 'answer');
   show('sheet');
 }
+function makeNoteSheet(words, label) {
+  noteSheet = { words, label };
+  makeSheet();
+}
 
-$('makeSheet').addEventListener('click', makeSheet);
+$('makeSheet').addEventListener('click', () => { noteSheet = null; makeSheet(); });
 $('reshuffle').addEventListener('click', makeSheet);
-$('sheetBack').addEventListener('click', () => show('home'));
+$('sheetBack').addEventListener('click', () => { if (noteSheet && me()) renderNotePage(false); else show('home'); });
 
 /* ---------- 인쇄 / PDF 저장 ----------
    카카오톡, 네이버 앱 등 앱 안의 브라우저는 인쇄 기능이 없어서
@@ -354,6 +360,11 @@ function sheetUrl() {
   const [a, b] = range();
   const u = new URL(location.href);
   u.hash = '';
+  if (noteSheet) {
+    const idx = noteSheet.words.map((w) => WORDS.indexOf(w)).filter((i) => i >= 0);
+    u.search = `?sheet=1&w=${idx.join(',')}&label=${encodeURIComponent(noteSheet.label)}`;
+    return u.toString();
+  }
   u.search = `?sheet=1&from=${a}&to=${b}&n=${wantedCount()}&type=${wordType}` +
     (rangeMode === 'pick' ? `&days=${[...pickDays].join(',')}` : '');
   return u.toString();
@@ -394,6 +405,12 @@ $('notice').addEventListener('click', (e) => {
 (function openSheetFromUrl() {
   const q = new URLSearchParams(location.search);
   if (!q.get('sheet')) return;
+  if (q.get('w')) { // 오답 노트 시험지
+    const ws = q.get('w').split(',').map(Number).map((i) => WORDS[i]).filter(Boolean);
+    makeNoteSheet(ws, q.get('label') || '오답 노트');
+    history.replaceState(null, '', location.pathname);
+    return;
+  }
   const a = +q.get('from'), b = +q.get('to'), n = +q.get('n');
   if (DAYS.includes(a)) $('dayFrom').value = a;
   if (DAYS.includes(b)) $('dayTo').value = b;

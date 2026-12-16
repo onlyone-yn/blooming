@@ -81,6 +81,7 @@ $('quickGrid').addEventListener('click', (e) => {
     qs.picked.add(k);
     if (!p.note[k]) { p.note[k] = { bad: 0, save: 0 }; qs.created.add(k); }
     p.note[k].save++;
+    p.note[k].ok = 0; // 다시 모른다고 골랐으니 연속 맞힘은 0부터
   }
   pfSave();
   const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
