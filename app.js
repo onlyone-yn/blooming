@@ -42,16 +42,17 @@ const IDIOMS = new Set();
     else front = false;
   }
 })();
-let wordType = 'all'; // 'all' 전체 / 'idiom' 숙어만
+let wordType = 'all'; // 'idiom' 숙어만 / 'word' 단어만 (숙어 빼고) / 'all' 전체
 
 function pool() {
   const [a, b] = range();
-  return WORDS.filter((w) => w[0] >= a && w[0] <= b && (wordType === 'all' || IDIOMS.has(w)));
+  return WORDS.filter((w) => w[0] >= a && w[0] <= b &&
+    (wordType === 'all' || (wordType === 'idiom') === IDIOMS.has(w)));
 }
 function rangeText() {
   const [a, b] = range();
   const days = a === b ? dayLabel(a) : `${dayLabel(a)} ~ ${dayLabel(b)}`;
-  return wordType === 'idiom' ? `${days} · 숙어` : days;
+  return wordType === 'idiom' ? `${days} · 숙어` : wordType === 'word' ? `${days} · 단어` : days;
 }
 function setWordType(t) {
   wordType = t;
@@ -330,7 +331,7 @@ updateCount();
   if (DAYS.includes(a)) $('dayFrom').value = a;
   if (DAYS.includes(b)) $('dayTo').value = b;
   if (n > 0) $('count').value = n;
-  if (q.get('type') === 'idiom') setWordType('idiom');
+  if (['idiom', 'word'].includes(q.get('type'))) setWordType(q.get('type'));
   updateCount();
   makeSheet();
   history.replaceState(null, '', location.pathname);
