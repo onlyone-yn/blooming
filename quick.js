@@ -88,10 +88,15 @@ $('quickGrid').addEventListener('click', (e) => {
 
 $('quickNext').addEventListener('click', () => {
   if (qs.i < qs.days.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
-  // 선별 끝: 오답 노트로
+  // 선별 끝: 고른 단어로 바로 카드 테스트 할지, 첫 화면으로 갈지 고르기
   renderProfileCard();
-  alert(`선별 끝! 이번에 ⭐ ${qs.picked.size}개를 오답 노트에 추가했어요.`);
-  renderNotePage(true);
+  const picked = qs.words.filter((w) => qs.picked.has(wkey(w)));
+  if (!picked.length) { alert('선별 끝! 이번에 고른 단어가 없어요.'); show('home'); return; }
+  if (confirm(`선별 끝! ⭐ ${picked.length}개를 오답 노트에 추가했어요.\n\n방금 고른 ${picked.length}개로 바로 카드 테스트할까요?\n(취소를 누르면 첫 화면으로 가요)`)) {
+    startQuiz(shuffle(picked));
+  } else {
+    show('home');
+  }
 });
 $('quickPrev').addEventListener('click', () => {
   if (qs.i > 0) { qs.i--; renderQuick(); window.scrollTo(0, 0); }
