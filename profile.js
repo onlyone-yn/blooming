@@ -281,7 +281,7 @@ function renderProfilePage() {
           <button type="button" class="pf-del" data-del="${p.id}">삭제</button>
         </div>`).join('') : '<p class="hint">아직 프로필이 없어요.</p>'}
       <form id="pfForm" class="pf-form">
-        <input id="pfName" maxlength="20" required placeholder="이름 또는 별명" autocomplete="off">
+        <input id="pfName" maxlength="20" required placeholder="이름 또는 닉네임" autocomplete="off">
         <button class="btn primary">새 프로필 만들기</button>
       </form>
       <h3 class="pf-sub">💾 기록 백업</h3>
