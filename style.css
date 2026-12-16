@@ -576,3 +576,4 @@ button { font-family: inherit; cursor: pointer; }
 .help-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .note-help { background: var(--bg-light); border-radius: 12px; padding: 10px 12px; margin-top: 8px; line-height: 1.7; }
 .note-help { font-size: 12.5px; padding: 10px 10px; letter-spacing: -0.3px; }
+.note-title .help-btn { margin-left: auto; }
