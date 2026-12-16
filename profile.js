@@ -1,0 +1,232 @@
+/* 학생별 프로필 (선택 사항)
+   - 프로필과 기록은 이 휴대폰 브라우저에만 저장된다 (localStorage). 서버도 비용도 없음.
+   - 오답 노트: 틀리거나 헷갈린 단어를 모아 두고, 2번 연속 맞히면 빠진다.
+   - 이어서 풀기: 카드 테스트 도중 창을 닫아도 다음에 이어서 푼다.
+   - Day별 진도: Day마다 푼 단어 수와 정답률을 색으로 보여준다. */
+
+const PF_KEY = 'blooming-profiles-v1';
+const GRADUATE = 2; // 오답 노트에서 빠지려면 연속으로 맞혀야 하는 횟수
+const wkey = (w) => w[0] + '|' + w[1];
+const WORD_BY_KEY = new Map(WORDS.map((w) => [wkey(w), w]));
+
+let pfdb = { active: null, profiles: [] };
+let pfOK = true;
+
+function pfLoad() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PF_KEY) || 'null');
+    if (v && Array.isArray(v.profiles)) pfdb = v;
+  } catch (e) { pfOK = false; }
+}
+function pfSave() {
+  try { localStorage.setItem(PF_KEY, JSON.stringify(pfdb)); pfOK = true; }
+  catch (e) { pfOK = false; }
+}
+const me = () => pfdb.profiles.find((p) => p.id === pfdb.active) || null;
+const noteWords = (p) => Object.keys(p.note).map((k) => WORD_BY_KEY.get(k)).filter(Boolean);
+
+function escH(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/* ---------- 카드 테스트와 연결 (app.js 에서 부름) ---------- */
+// 새 테스트를 시작해도 되는지: 이어 풀던 테스트가 있으면 물어본다
+function pfBeforeStart() {
+  const p = me();
+  if (!p || !p.session || !p.session.marks.length) return true;
+  return confirm('이어서 풀던 테스트가 있어요.\n새 테스트를 시작하면 이어 풀기는 사라져요. 시작할까요?');
+}
+function pfStart(q) {
+  const p = me();
+  if (!p) return;
+  p.session = { keys: q.words.map(wkey), marks: [] };
+  pfSave();
+}
+function pfMark(word, kind) {
+  const p = me();
+  if (!p) return;
+  const k = wkey(word);
+  // Day별 진도
+  const d = p.days[word[0]] || (p.days[word[0]] = { n: 0, good: 0 });
+  d.n++;
+  if (kind === 'good') d.good++;
+  // 오답 노트
+  const e = p.note[k];
+  if (kind === 'good') {
+    if (e && ++e.streak >= GRADUATE) delete p.note[k];
+  } else {
+    const x = e || (p.note[k] = { bad: 0, save: 0, streak: 0 });
+    x[kind]++;
+    x.streak = 0;
+  }
+  // 이어서 풀기
+  if (p.session) p.session.marks.push([k, kind]);
+  pfSave();
+}
+function pfFinish() {
+  const p = me();
+  if (!p) return;
+  p.session = null;
+  pfSave();
+  renderProfileCard();
+}
+function pfResume() {
+  const p = me();
+  if (!p || !p.session) return;
+  const words = p.session.keys.map((k) => WORD_BY_KEY.get(k));
+  if (words.some((w) => !w)) { // 단어장이 바뀌어 이어 풀 수 없으면 버린다
+    alert('단어장이 바뀌어서 이어서 풀 수 없어요.');
+    pfFinish();
+    return;
+  }
+  const marks = p.session.marks.map(([k, kind]) => ({ word: WORD_BY_KEY.get(k), kind }));
+  quiz = { words, i: marks.length, marks, revealed: false };
+  show('quiz');
+  if (quiz.i >= words.length) showResult();
+  else renderCard();
+}
+
+/* ---------- 시작 화면: 프로필 칸 ---------- */
+function dayLevel(st) {
+  if (!st || !st.n) return '';
+  const r = st.good / st.n;
+  return r >= 0.85 ? 'lv3' : r >= 0.6 ? 'lv2' : 'lv1';
+}
+
+function renderProfileCard() {
+  const p = me();
+  const box = $('profileCard');
+  if (!p) {
+    box.innerHTML = `
+      <div class="pf-head"><h2>👤 나의 프로필</h2></div>
+      <p class="hint pf-intro">프로필을 만들면 <b>오답 노트</b>와 <b>Day별 진도</b>가<br>이 휴대폰에 저장돼요. (선택 사항)</p>
+      <button type="button" class="btn secondary wide" data-pf="manage">프로필 만들기</button>`;
+    return;
+  }
+  const s = p.session;
+  const noteN = noteWords(p).length;
+  box.innerHTML = `
+    <div class="pf-head">
+      <h2>👤 ${escH(p.name)}</h2>
+      <button type="button" class="chip" data-pf="manage">바꾸기</button>
+    </div>
+    ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}
+    <button type="button" class="btn secondary wide" data-pf="note">📕 오답 노트 · ${noteN}개</button>
+    <details class="pf-days">
+      <summary>📊 Day별 진도</summary>
+      <div class="day-grid">
+        ${DAYS.map((d) => {
+          const st = p.days[d];
+          const pct = st && st.n ? Math.round((st.good / st.n) * 100) + '%' : '';
+          return `<button type="button" class="day-cell ${dayLevel(st)}" data-day="${d}" title="${dayLabel(d)} ${pct}">
+            <b>${d}</b><small>${pct}</small></button>`;
+        }).join('')}
+      </div>
+      <p class="hint day-legend">
+        <span class="lg lv3"></span>85% 이상 <span class="lg lv2"></span>60~84% <span class="lg lv1"></span>60% 미만 <span class="lg"></span>아직 안 함
+        <br>Day를 누르면 그 Day가 범위로 선택돼요.
+      </p>
+    </details>
+    ${pfOK ? '' : '<p class="hint warn">이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.</p>'}`;
+}
+
+$('profileCard').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pf], .day-cell');
+  if (!b) return;
+  if (b.classList.contains('day-cell')) {
+    $('dayFrom').value = $('dayTo').value = b.dataset.day;
+    updateCount();
+    $('rangeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const act = b.dataset.pf;
+  if (act === 'manage') renderProfilePage();
+  else if (act === 'note') renderNotePage();
+  else if (act === 'resume') pfResume();
+});
+
+/* ---------- 프로필 관리 화면 ---------- */
+function renderProfilePage() {
+  $('profilePage').innerHTML = `
+    <div class="card">
+      <h2>👤 프로필</h2>
+      <div class="pf-info">
+        <p>• 기록은 <b>지금 쓰는 휴대폰 브라우저에만</b> 저장돼요.</p>
+        <p>• 다른 휴대폰이나 다른 앱(카톡 ↔ 사파리)에서는 기록이 이어지지 않아요.</p>
+        <p>• 한 휴대폰을 여러 명이 쓰면 각자 프로필을 만들어 주세요.</p>
+      </div>
+      <h3 class="pf-sub">이 휴대폰의 프로필</h3>
+      ${pfdb.profiles.length ? pfdb.profiles.map((p) => `
+        <div class="pf-line">
+          <button type="button" class="pf-choice ${p.id === pfdb.active ? 'on' : ''}" data-use="${p.id}">
+            ${escH(p.name)}${p.id === pfdb.active ? ' · 사용 중' : ''}
+          </button>
+          <button type="button" class="pf-del" data-del="${p.id}">삭제</button>
+        </div>`).join('') : '<p class="hint">아직 프로필이 없어요.</p>'}
+      ${pfdb.active ? '<button type="button" class="pf-off" data-off="1">프로필 없이 쓰기</button>' : ''}
+      <form id="pfForm" class="pf-form">
+        <input id="pfName" maxlength="20" required placeholder="이름 또는 별명" autocomplete="off">
+        <button class="btn primary">새 프로필 만들기</button>
+      </form>
+      <button type="button" class="btn secondary wide" data-back="1">돌아가기</button>
+    </div>`;
+  show('profilePage');
+}
+
+$('profilePage').addEventListener('click', (e) => {
+  const use = e.target.closest('[data-use]');
+  const del = e.target.closest('[data-del]');
+  if (use) { pfdb.active = use.dataset.use; pfSave(); renderProfileCard(); show('home'); }
+  else if (del) {
+    const p = pfdb.profiles.find((x) => x.id === del.dataset.del);
+    if (!p || !confirm(`"${p.name}" 프로필을 삭제할까요?\n오답 노트와 진도 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
+    pfdb.profiles = pfdb.profiles.filter((x) => x.id !== p.id);
+    if (pfdb.active === p.id) pfdb.active = null;
+    pfSave(); renderProfileCard(); renderProfilePage();
+  } else if (e.target.closest('[data-off]')) { pfdb.active = null; pfSave(); renderProfileCard(); show('home'); }
+  else if (e.target.closest('[data-back]')) show('home');
+});
+$('profilePage').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('pfName').value.trim();
+  if (!name) return;
+  if (pfdb.profiles.some((p) => p.name === name)) { alert('같은 이름의 프로필이 이미 있어요. 목록에서 골라 주세요.'); return; }
+  const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, note: {}, days: {}, session: null };
+  pfdb.profiles.push(p);
+  pfdb.active = p.id;
+  pfSave(); renderProfileCard(); show('home');
+});
+
+/* ---------- 오답 노트 화면 ---------- */
+function renderNotePage() {
+  const p = me();
+  if (!p) return;
+  const rows = Object.entries(p.note)
+    .map(([k, x]) => ({ w: WORD_BY_KEY.get(k), ...x }))
+    .filter((r) => r.w)
+    .sort((a, b) => b.bad - a.bad || b.save - a.save || a.w[0] - b.w[0]);
+  $('notePage').innerHTML = `
+    <div class="card">
+      <h2>📕 오답 노트 <span class="muted">${rows.length}개</span></h2>
+      <p class="hint">❌ 틀리거나 ⭐ 헷갈린 단어가 모여요.<br>${GRADUATE}번 연속 ⭕ 맞히면 오답 노트에서 빠져요.</p>
+      ${rows.length ? `
+        <button type="button" class="btn primary wide" data-note-test="1">오답 노트 카드 테스트 (${rows.length}개)</button>
+        <table class="review-table note-table"><tbody>
+          ${rows.map((r) => `<tr>
+            <td class="cnt">${r.bad ? `❌${r.bad}` : ''}${r.save ? ` ⭐${r.save}` : ''}</td>
+            <td class="en">${escH(r.w[1])}<small>${dayLabel(r.w[0])}</small></td>
+            <td class="ko">${escH(r.w[2])}</td></tr>`).join('')}
+        </tbody></table>` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트를 풀면 채워져요.</p>'}
+      <button type="button" class="btn secondary wide" data-back="1">돌아가기</button>
+    </div>`;
+  show('notePage');
+}
+$('notePage').addEventListener('click', (e) => {
+  if (e.target.closest('[data-note-test]')) {
+    const p = me();
+    if (p) startQuiz(shuffle(noteWords(p)));
+  } else if (e.target.closest('[data-back]')) show('home');
+});
+
+pfLoad();
+renderProfileCard();

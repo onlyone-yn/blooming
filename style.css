@@ -269,3 +269,48 @@ button { font-family: inherit; cursor: pointer; }
 
 /* 숙어만·단어만 안내 두 묶음 사이 간격 */
 .type-hint + .type-hint { margin-top: -12px; }
+
+/* ---------- 프로필 ---------- */
+.profile-card { display: flex; flex-direction: column; gap: 10px; }
+.profile-card .btn.wide { margin-top: 0; }
+.pf-head { display: flex; align-items: center; justify-content: space-between; }
+.pf-head h2 { margin: 0; }
+.pf-intro { margin: 0; line-height: 1.6; }
+.hint.warn { color: var(--bad); }
+
+.pf-days summary { cursor: pointer; font-weight: 700; color: var(--dark); padding: 6px 0; }
+.day-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 8px; }
+.day-cell {
+  border: 1px solid var(--bg-mid); background: #fff; border-radius: 8px;
+  padding: 4px 0; display: flex; flex-direction: column; align-items: center; line-height: 1.1;
+}
+.day-cell b { font-size: 13px; color: var(--dark); }
+.day-cell small { font-size: 9px; color: var(--muted); min-height: 10px; }
+.day-cell.lv1 { background: #fbeaea; border-color: #f0c4c4; }
+.day-cell.lv2 { background: var(--bg-mid); border-color: var(--point); }
+.day-cell.lv3 { background: var(--accent); border-color: var(--accent); }
+.day-cell.lv3 b, .day-cell.lv3 small { color: #fff; }
+.day-legend { font-size: 12px; line-height: 1.8; }
+.lg { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--bg-mid); background: #fff; vertical-align: -1px; margin: 0 3px 0 6px; }
+.lg.lv1 { background: #fbeaea; border-color: #f0c4c4; }
+.lg.lv2 { background: var(--bg-mid); border-color: var(--point); }
+.lg.lv3 { background: var(--accent); border-color: var(--accent); }
+
+.pf-info { background: var(--bg-light); border-radius: 12px; padding: 8px 12px; font-size: 13px; color: #555; }
+.pf-info p { margin: 5px 0; }
+.pf-sub { font-size: 15px; margin: 18px 0 8px; color: var(--dark); }
+.pf-line { display: flex; gap: 8px; margin-bottom: 8px; }
+.pf-choice {
+  flex: 1; text-align: left; padding: 12px; border-radius: 12px;
+  border: 2px solid var(--bg-mid); background: #fff; font-size: 16px; font-weight: 700; color: var(--dark);
+}
+.pf-choice.on { border-color: var(--accent); background: var(--bg-light); }
+.pf-del { border: 1px solid #f0c4c4; background: #fff; color: var(--bad); border-radius: 12px; padding: 0 14px; font-size: 14px; }
+.pf-off { border: none; background: none; color: var(--muted); font-size: 14px; padding: 4px 0; text-decoration: underline; }
+.pf-form { display: flex; gap: 8px; margin: 16px 0 12px; }
+.pf-form input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px; border: 1px solid var(--bg-mid); border-radius: 10px; font-family: inherit; }
+.pf-form .btn { padding: 10px 14px; font-size: 15px; white-space: nowrap; }
+
+.note-table td.cnt { width: 46px; padding-right: 2px; white-space: nowrap; font-size: 12px; }
+.note-table td.en { width: 36%; }
+.note-table td.en small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }

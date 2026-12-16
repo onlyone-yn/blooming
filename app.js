@@ -13,7 +13,7 @@ function shuffle(arr) {
 }
 
 function show(id) {
-  ['home', 'quiz', 'result', 'sheet'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }
 
@@ -105,7 +105,9 @@ $('allBtn').addEventListener('click', () => { $('count').value = pool().length; 
 let quiz = null;
 
 function startQuiz(words) {
+  if (!pfBeforeStart()) return; // 이어 풀던 테스트가 있으면 확인 (profile.js)
   quiz = { words, i: 0, marks: [], revealed: false };
+  pfStart(quiz);
   show('quiz');
   renderCard();
 }
@@ -138,6 +140,7 @@ function reveal() {
 function mark(kind) {
   if (!quiz.revealed) return;
   quiz.marks.push({ word: quiz.words[quiz.i], kind });
+  pfMark(quiz.words[quiz.i], kind); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
   quiz.i++;
   if (quiz.i >= quiz.words.length) showResult();
   else renderCard();
@@ -158,13 +161,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('quitQuiz').addEventListener('click', () => {
-  if (!quiz.marks.length) { show('home'); return; }
+  if (!quiz.marks.length) { pfFinish(); show('home'); return; }
   if (confirm('테스트를 그만하고 지금까지 결과를 볼까요?')) showResult();
 });
 
 const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
+  pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
   const total = quiz.marks.length;
   const n = (k) => quiz.marks.filter((m) => m.kind === k).length;
   const good = n('good'), save = n('save'), bad = n('bad');
