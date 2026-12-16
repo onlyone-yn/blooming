@@ -269,7 +269,7 @@ function renderProfilePage() {
       <p class="pf-warn">⚠️ 항상 <b>같은 방법</b>으로 들어오세요.<br>카톡 ↔ 인터넷 앱은 기록이 따로 저장돼요.</p>
       <div class="pf-info">
         <p>• 기록은 <b>지금 접속한 앱에만</b> 저장돼요.</p>
-        <p>• 다른 휴대폰과는 기록이 이어지지 않아요.</p>
+        <p>• 다른 폰·앱으로 옮길 땐 <b>💾 기록 백업</b>을 쓰세요.</p>
         <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br>&nbsp;&nbsp;&nbsp;발음을 들으려면 <b>처음부터 사파리·크롬 등</b><br>&nbsp;&nbsp;&nbsp;<b>인터넷 앱</b>으로 링크를 열고 프로필을 만드세요.</p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
@@ -284,6 +284,13 @@ function renderProfilePage() {
         <input id="pfName" maxlength="20" required placeholder="이름 또는 별명" autocomplete="off">
         <button class="btn primary">새 프로필 만들기</button>
       </form>
+      <h3 class="pf-sub">💾 기록 백업</h3>
+      <p class="hint bk-hint">휴대폰을 바꾸거나 다른 앱으로 옮길 때 써요.</p>
+      <div class="bk-btns">
+        ${me() ? '<button type="button" class="btn secondary" data-bk="make">백업 코드 만들기</button>' : ''}
+        <button type="button" class="btn secondary" data-bk="load">코드로 불러오기</button>
+      </div>
+      <div id="bkBox"></div>
       ${pfdb.active ? '<button type="button" class="btn secondary wide" data-back="1">돌아가기</button>' : ''}
     </div>`;
   show('profilePage');
@@ -300,7 +307,95 @@ $('profilePage').addEventListener('click', (e) => {
     if (pfdb.active === p.id) pfdb.active = null;
     pfSave(); renderProfileCard(); renderProfilePage();
   } else if (e.target.closest('[data-back]')) show('home');
+  else if (e.target.closest('[data-bk]')) bkClick(e.target.closest('[data-bk]').dataset.bk);
 });
+
+/* ---------- 기록 백업: 프로필 기록을 글자 코드로 만들어 카톡 등에 보관 → 다른 폰/앱에서 불러오기 ---------- */
+// 코드 모양: BLOOM1.xxxx (압축) 또는 BLOOM0.xxxx (압축 없이). 서버 없이 이 화면에서만 처리.
+const b64u = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+async function zipBytes(bytes, way) {
+  const cs = way === 'c' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer());
+}
+async function makeBackup(p) {
+  const { session, ...keep } = p;
+  const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, at: Date.now(), p: keep }));
+  if (typeof CompressionStream === 'function') {
+    try { return 'BLOOM1.' + b64u(await zipBytes(bytes, 'c')); } catch (e) { /* 압축 실패 → 그냥 */ }
+  }
+  return 'BLOOM0.' + b64u(bytes);
+}
+async function readBackup(text) {
+  const m = String(text).replace(/\s+/g, '').match(/BLOOM([01])\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('코드를 찾을 수 없어요.');
+  let bytes = unb64u(m[2]);
+  if (m[1] === '1') {
+    if (typeof DecompressionStream !== 'function') throw new Error('이 앱에서는 코드를 열 수 없어요. 사파리·크롬으로 열어 주세요.');
+    bytes = await zipBytes(bytes, 'd');
+  }
+  const d = JSON.parse(new TextDecoder().decode(bytes));
+  if (!d || !d.p || typeof d.p.name !== 'string' || typeof d.p.note !== 'object') throw new Error('코드가 올바르지 않아요.');
+  return d;
+}
+const fmtDate = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function copyText(t, ta) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* 아래 방법으로 */ }
+  try { ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); if (document.execCommand('copy')) return true; } catch (e) { /* 실패 */ }
+  return false;
+}
+async function bkClick(act) {
+  const box = $('bkBox');
+  if (act === 'make') {
+    const p = me(); if (!p) return;
+    const code = await makeBackup(p);
+    const text = `BLOOMing 기록 백업 (${p.name}, ${fmtDate(Date.now())})\n${code}`;
+    box.innerHTML = `
+      <div class="bk-box">
+        <p class="bk-step">① 아래 버튼으로 코드를 복사해서<br>② 카톡 <b>나와의 채팅</b>에 붙여 넣어 보관하세요.</p>
+        <textarea id="bkCode" class="bk-code" readonly></textarea>
+        <div class="bk-btns">
+          <button type="button" class="btn primary" data-bk="copy">복사하기</button>
+          ${navigator.share ? '<button type="button" class="btn secondary" data-bk="share">보내기</button>' : ''}
+        </div>
+        <p class="hint bk-msg" id="bkMsg"></p>
+      </div>`;
+    $('bkCode').value = text;
+  } else if (act === 'copy') {
+    const ok = await copyText($('bkCode').value, $('bkCode'));
+    $('bkMsg').textContent = ok ? '✅ 복사 완료! 나와의 채팅에 붙여 넣으세요.' : '코드 칸을 길게 눌러 전체 선택 → 복사해 주세요.';
+  } else if (act === 'share') {
+    try { await navigator.share({ text: $('bkCode').value }); } catch (e) { /* 취소 */ }
+  } else if (act === 'load') {
+    box.innerHTML = `
+      <div class="bk-box">
+        <p class="bk-step">보관해 둔 백업 코드를 길게 눌러 복사한 뒤<br>아래 칸에 붙여 넣으세요.</p>
+        <textarea id="bkIn" class="bk-code" placeholder="여기에 붙여 넣기"></textarea>
+        <div class="bk-btns"><button type="button" class="btn primary" data-bk="apply">불러오기</button></div>
+        <p class="hint warn bk-msg" id="bkMsg"></p>
+      </div>`;
+  } else if (act === 'apply') {
+    let d;
+    try { d = await readBackup($('bkIn').value); }
+    catch (e) { $('bkMsg').textContent = e.message && /[가-힣]/.test(e.message) ? e.message : '코드가 올바르지 않아요. 처음부터 끝까지 모두 복사했는지 확인해 주세요.'; return; }
+    const src = d.p;
+    const same = pfdb.profiles.find((x) => x.name === src.name);
+    const when = d.at ? fmtDate(d.at) : '';
+    if (same) {
+      if (!confirm(`"${src.name}" 프로필이 이미 있어요.\n백업(${when}) 기록으로 바꿀까요?\n지금 이 앱의 "${src.name}" 기록은 지워져요.`)) return;
+      Object.keys(same).forEach((k) => { if (k !== 'id') delete same[k]; });
+      Object.assign(same, src, { id: same.id, session: null });
+      pfdb.active = same.id;
+    } else {
+      const p = { ...src, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), session: null };
+      pfdb.profiles.push(p);
+      pfdb.active = p.id;
+    }
+    pfSave();
+    alert(`"${src.name}" 기록을 불러왔어요! (${when} 백업)`);
+    renderProfileCard(); show('home');
+  }
+}
 $('profilePage').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('pfName').value.trim();

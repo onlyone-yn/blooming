@@ -609,3 +609,14 @@ button { font-family: inherit; cursor: pointer; }
 .quiz-top #quitQuiz { justify-self: start; }
 .quiz-top #undoBtn { grid-column: 2; justify-self: center; }
 .quiz-top #progressText { grid-column: 3; justify-self: end; }
+
+/* 기록 백업 */
+.bk-hint { margin: -4px 0 8px; font-size: 13px; }
+.bk-btns { display: flex; gap: 8px; }
+.bk-btns .btn { flex: 1; padding: 10px 6px; font-size: 14.5px; }
+.bk-box { background: var(--bg-light); border-radius: 12px; padding: 10px; margin-top: 10px; }
+.bk-step { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--text); }
+.bk-code { width: 100%; box-sizing: border-box; height: 74px; font-size: 16px; border: 1px solid var(--bg-mid); border-radius: 10px; padding: 8px; font-family: inherit; resize: none; word-break: break-all; margin-bottom: 8px; }
+.bk-msg { margin: 8px 0 0; font-size: 13px; }
+#bkBox + .btn { margin-top: 14px; }
+#bkCode { font-size: 13px; height: 64px; color: var(--muted); }
