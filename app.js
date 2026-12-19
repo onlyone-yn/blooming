@@ -129,9 +129,9 @@ function updateCount() {
   $('poolCount').textContent = n;
   $('count').max = n;
   const c = +$('count').value;
+  $('useCount').textContent = Math.min(Math.max(0, Math.floor(c) || 0), n); // 실제로 나올 문제 수 / 선택된 범위의 단어 수
   $('pickWarn').classList.toggle('hidden', !(rangeMode === 'pick' && pickDays.size === 0));
-  $('countWarn').innerHTML = n === 0 ? ''
-    : c > n ? `선택된 단어가 ${n}개라서 <b>${n}개 모두</b> 출제돼요.` : '';
+  $('countWarn').innerHTML = ''; // 앞 숫자(나올 문제 수)/뒤 숫자(범위 단어 수)로 보여 주므로 따로 안내하지 않음
 }
 
 function wantedCount() {
