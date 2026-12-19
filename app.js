@@ -130,8 +130,8 @@ function updateCount() {
   $('count').max = n;
   const c = +$('count').value;
   $('pickWarn').classList.toggle('hidden', !(rangeMode === 'pick' && pickDays.size === 0));
-  $('countWarn').textContent = n === 0 ? ''
-    : c > n ? `범위 안의 단어가 ${n}개라서 ${n}개만 출제돼요.` : '';
+  $('countWarn').innerHTML = n === 0 ? ''
+    : c > n ? `선택된 단어가 ${n}개라서 <b>${n}개 모두</b> 출제돼요.` : '';
 }
 
 function wantedCount() {

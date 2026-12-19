@@ -10,18 +10,18 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261219e" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261219f" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219e">
+<link rel="stylesheet" href="style.css?v=20261219f">
 </head>
 <body>
 
 <!-- 1. 시작 화면 -->
 <section id="home" class="screen">
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261219e" alt="">
+    <img class="logo" src="flower.svg?v=20261219f" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
   </header>
@@ -68,7 +68,7 @@
     <div class="row count-row">
       <div class="stepper">
         <button class="step-btn" data-d="-10">−10</button>
-        <input id="count" type="number" min="1" value="30" inputmode="numeric">
+        <input id="count" type="number" min="1" value="100" inputmode="numeric">
         <button class="step-btn" data-d="10">+10</button>
       </div>
       <div class="presets">
@@ -77,7 +77,7 @@
         <button class="chip" id="allBtn">전체</button>
       </div>
     </div>
-    <p class="hint warn" id="countWarn"></p>
+    <p class="hint count-note" id="countWarn"></p>
   </div>
 
   <button id="quickStart" class="btn primary wide quick-btn">⚡ 빠른 선별<small>Day별로 모르는 단어만 선택해 오답 노트에 추가</small></button>
@@ -190,10 +190,10 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261219e"></script>
-<script src="app.js?v=20261219e"></script>
-<script src="review-image.js?v=20261219e"></script>
-<script src="profile.js?v=20261219e"></script>
-<script src="quick.js?v=20261219e"></script>
+<script src="words.js?v=20261219f"></script>
+<script src="app.js?v=20261219f"></script>
+<script src="review-image.js?v=20261219f"></script>
+<script src="profile.js?v=20261219f"></script>
+<script src="quick.js?v=20261219f"></script>
 </body>
 </html>
