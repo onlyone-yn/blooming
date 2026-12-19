@@ -200,6 +200,6 @@ function checkNext() {
   $('quickDoneTest').classList.toggle('hidden', !bads.length);
   $('quickDoneHome').textContent = '오답 노트로';
   $('quickDone').classList.remove('hidden');
-  $('quickDoneTest').onclick = () => { $('quickDone').classList.add('hidden'); startQuiz(shuffle([...bads])); };
+  $('quickDoneTest').onclick = () => { $('quickDone').classList.add('hidden'); startQuiz(shuffle([...bads]), 'note'); };
   $('quickDoneHome').onclick = () => { $('quickDone').classList.add('hidden'); $('quickDoneTest').classList.remove('hidden'); renderNotePage(false); };
 }

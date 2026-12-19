@@ -171,10 +171,11 @@ $('allBtn').addEventListener('click', () => { $('count').value = pool().length; 
 // 단어를 보고 뜻을 떠올린 뒤, 정답을 확인하고 스스로 맞음 / 헷갈림 / 틀림을 고른다
 let quiz = null;
 
-function startQuiz(words) {
+// from: 테스트를 시작한 화면 ('home' 첫 화면 / 'note' 오답 노트) — 그만하기·결과 화면에서 그 화면으로 돌아간다
+function startQuiz(words, from) {
   if (!words.length) return;
   if (!pfBeforeStart()) return; // 이어 풀던 테스트가 있으면 확인 (profile.js)
-  quiz = { words, i: 0, marks: [], revealed: false };
+  quiz = { words, i: 0, marks: [], revealed: false, from: from || 'home' };
   pfStart(quiz);
   show('quiz');
   renderCard();
@@ -240,13 +241,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('quitQuiz').addEventListener('click', () => {
-  if (!quiz.marks.length) { pfFinish(); show('home'); return; }
+  if (!quiz.marks.length) { pfFinish(); quizBack(); return; }
   if (confirm('테스트를 그만하고 지금까지 결과를 볼까요?')) showResult();
 });
 
 const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
+  $('goHome').textContent = quiz.from === 'note' ? '오답 노트로' : '처음으로';
   pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
   if (quiz.marks.length === quiz.words.length) pfCompleted(); // 끝까지 다 풀었을 때만 오늘 공부한 날로 기록
   const total = quiz.marks.length;
@@ -289,8 +291,9 @@ function needWords() {
   return false;
 }
 $('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
-$('retryReview').addEventListener('click', () => startQuiz(shuffle(quiz.review)));
-$('goHome').addEventListener('click', () => show('home'));
+$('retryReview').addEventListener('click', () => startQuiz(shuffle(quiz.review), quiz.from));
+function quizBack() { if (quiz && quiz.from === 'note' && me()) renderNotePage(false); else show('home'); }
+$('goHome').addEventListener('click', quizBack);
 // 결과를 이미지로 그려서 결과 화면에 바로 보여준다 (꾹 눌러 저장)
 let imgJob = 0;
 async function showReviewImage(review, counts) {

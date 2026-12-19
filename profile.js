@@ -531,7 +531,7 @@ $('notePage').addEventListener('click', (e) => {
     if (words.length) checkStart(words);
   } else if (e.target.closest('[data-note-test]')) {
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
-    if (words.length) startQuiz(shuffle(words));
+    if (words.length) startQuiz(shuffle(words), 'note');
   } else if (e.target.closest('[data-back]')) show('home');
 });
 
