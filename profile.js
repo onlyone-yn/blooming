@@ -481,7 +481,7 @@ function renderNotePage(fresh) {
       }).join('')}
     </div>
     <div class="quick-nav note-nav">
-      <p class="note-nav-info">${picked ? `고른 Day의 오답 <b>${picked}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
+      <p class="note-nav-info">${picked ? `선택한 Day의 오답 <b>${picked}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}><span class="bi">🃏</span> 카드</button>
       <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}><span class="bi">⚡</span> 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}><span class="bi">📄</span> 시험지</button>
