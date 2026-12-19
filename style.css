@@ -643,3 +643,5 @@ button { font-family: inherit; cursor: pointer; }
 .qw-star.on { background: #fff6dc; border-color: #f0c94a; font-size: 15px; }
 #quick.check-mode .qw.on.star { background: #fff8e1; border-color: #f0c94a; }
 .count-note { font-size: 13px; margin-top: 8px; }
+/* 오답 체크: 안 누른 단어(= 맞음)는 연두색 */
+#quick.check-mode .qw:not(.on) { background: #eef8f1; border-color: #cfe9d8; }
