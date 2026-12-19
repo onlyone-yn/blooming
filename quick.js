@@ -28,7 +28,7 @@ function quickDayWords() {
 function setQuickTexts() {
   const check = qs.mode === 'check';
   $('quickHint').innerHTML = check
-    ? '① 뜻 떠올리기 → ② 눌러서 확인<br>③ 맞으면 되돌리기 ✅ · 틀리면 그대로 ❌<br>④ 헷갈리면 ☆를 눌러 ⭐'
+    ? '① 뜻 떠올리기 → ② 눌러서 확인<br>③ 맞으면 되돌리기 ✅ · 틀리면 그대로 ❌<br>④ 헷갈리면 ☆을 눌러 ⭐'
     : '3초 안에 뜻이 안 떠오르는 단어만 눌러요.<br>누르면 뜻이 보이고, 다시 누르면 취소돼요.';
   $('quick').classList.toggle('check-mode', check);
 }
