@@ -28,7 +28,7 @@ function quickDayWords() {
 function setQuickTexts() {
   const check = qs.mode === 'check';
   $('quickHint').innerHTML = check
-    ? '① 뜻 떠올리기 → ② 눌러서 확인<br>③ 맞으면 되돌리기(✅) · 틀리면 그대로 ❌'
+    ? '① 뜻 떠올리기 → ② 눌러서 확인<br>③ 맞으면 되돌리기(✅) · 틀리면 그대로 ❌<br>④ 헷갈리면 오른쪽 위 ☆를 눌러 ⭐'
     : '3초 안에 뜻이 안 떠오르는 단어만 눌러요.<br>누르면 뜻이 보이고, 다시 누르면 취소돼요.';
   $('quick').classList.toggle('check-mode', check);
 }
@@ -76,7 +76,9 @@ $('quickGrid').addEventListener('click', (e) => {
   const p = me();
   const k = b.dataset.k;
   if (qs.mode === 'check') { // 체크: 고르기/취소만 (기록은 페이지를 넘길 때)
-    qs.picked.has(k) ? qs.picked.delete(k) : qs.picked.add(k);
+    if (e.target.closest('[data-star]')) { qs.star.has(k) ? qs.star.delete(k) : qs.star.add(k); } // ☆ ↔ ⭐
+    else if (qs.picked.has(k)) { qs.picked.delete(k); qs.star.delete(k); } // 되돌리기 = 맞음
+    else qs.picked.add(k);
     const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
     return;
   }
@@ -134,14 +136,14 @@ $('quitQuick').addEventListener('click', () => {
 $('quickStart').addEventListener('click', quickStart);
 
 /* ⚡ 오답 체크: 오답 노트 단어를 섞어서 한 화면에 30개씩. 영어만 보고, 모르는 단어만 눌러 ❌
-   - 안 누른 단어 = ✅ (✔ 연속 맞힘 +1, 하루 한 번만), 누른 단어 = ❌ (✔ 0부터)
+   - 안 누른 단어 = ✅ (✔ 연속 맞힘 +1, 하루 한 번만), 누른 단어 = ❌, 누르고 ☆까지 누르면 ⭐ (✔ 0부터)
    - 기록은 '다음'·'체크 끝'을 누를 때 그 페이지만. 하루 결과는 가장 나빴던 것 (❌ > ⭐ > ✅) */
 const CHECK_PAGE = 30;
 function checkStart(words) {
   const list = shuffle([...words]);
   const pages = [];
   for (let i = 0; i < list.length; i += CHECK_PAGE) pages.push(list.slice(i, i + CHECK_PAGE));
-  qs = { mode: 'check', pages, i: 0, picked: new Set(), good: 0, bad: 0, badWords: [] };
+  qs = { mode: 'check', pages, i: 0, picked: new Set(), star: new Set(), good: 0, save: 0, bad: 0, againWords: [] };
   setQuickTexts();
   show('quick');
   renderQuick();
@@ -154,14 +156,16 @@ function renderCheck() {
   $('quickProgress').textContent = `${qs.i + 1} / ${n}`;
   $('quickBar').style.width = ((qs.i + 1) / n) * 100 + '%';
   $('quickGrid').innerHTML = ws.map((w) => {
-    const k = wkey(w), on = qs.picked.has(k);
-    return `<button type="button" class="qw ${on ? 'on' : ''}" data-k="${escH(k)}">
+    const k = wkey(w), on = qs.picked.has(k), st = on && qs.star.has(k);
+    return `<button type="button" class="qw ${on ? 'on' : ''} ${st ? 'star' : ''}" data-k="${escH(k)}">
       <span class="qw-en">${escH(w[1])}</span>
-      ${on ? `<span class="qw-ko">${escH(w[2])} <span class="qw-say say" data-say="${escH(w[1])}">🔊</span></span>` : ''}</button>`;
+      ${on ? `<span class="qw-ko">${escH(w[2])} <span class="qw-say say" data-say="${escH(w[1])}">🔊</span></span>
+      <span class="qw-star ${st ? 'on' : ''}" data-star="1" aria-label="헷갈려요">${st ? '⭐' : '☆'}</span>` : ''}</button>`;
   }).join('');
   fitWords();
-  const bad = ws.filter((w) => qs.picked.has(wkey(w))).length;
-  $('quickCount').innerHTML = `✅ 맞음 <b>${ws.length - bad}</b>개 · ❌ 틀림 <b>${bad}</b>개`;
+  const sv = ws.filter((w) => qs.star.has(wkey(w))).length;
+  const bad = ws.filter((w) => qs.picked.has(wkey(w))).length - sv;
+  $('quickCount').innerHTML = `✅ 맞음 <b>${ws.length - bad - sv}</b> · ⭐ 헷갈림 <b>${sv}</b> · ❌ 틀림 <b>${bad}</b>`;
   $('quickPrev').classList.add('hidden');
   $('quickNext').textContent = last ? '🏁 체크 끝' : '다음 →';
 }
@@ -171,7 +175,10 @@ function checkRecordPage() {
   const today = dayKey(Date.now());
   for (const w of qs.pages[qs.i]) {
     const k = wkey(w);
-    if (qs.picked.has(k)) { noteMiss(p, k, 'bad'); qs.bad++; qs.badWords.push(w); }
+    if (qs.picked.has(k)) {
+      const kind = qs.star.has(k) ? 'save' : 'bad';
+      noteMiss(p, k, kind); qs[kind]++; qs.againWords.push(w);
+    }
     else {
       qs.good++;
       const x = p.note[k];
@@ -185,11 +192,11 @@ function checkNext() {
   if (qs.i < qs.pages.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
   pfCompleted(); // 오늘 공부한 날로 기록
   renderProfileCard();
-  const bads = qs.badWords;
+  const bads = qs.againWords; // 틀림 + 헷갈림
   $('quickDoneTitle').textContent = '🎉 체크 끝!';
-  $('quickDoneText').innerHTML = `✅ 맞음 <b>${qs.good}</b>개 · ❌ 틀림 <b>${qs.bad}</b>개` +
-    (bads.length ? '<br>틀린 단어만 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
-  $('quickDoneTest').textContent = '🃏 틀린 단어 카드로 보기';
+  $('quickDoneText').innerHTML = `✅ 맞음 <b>${qs.good}</b> · ⭐ 헷갈림 <b>${qs.save}</b> · ❌ 틀림 <b>${qs.bad}</b>` +
+    (bads.length ? '<br>헷갈리거나 틀린 단어를 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
+  $('quickDoneTest').textContent = '🃏 다시 볼 단어 카드로 보기';
   $('quickDoneTest').classList.toggle('hidden', !bads.length);
   $('quickDoneHome').textContent = '오답 노트로';
   $('quickDone').classList.remove('hidden');
