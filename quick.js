@@ -28,7 +28,7 @@ function quickDayWords() {
 function setQuickTexts() {
   const check = qs.mode === 'check';
   $('quickHint').innerHTML = check
-    ? '영어를 보고 뜻을 떠올려 보세요.<br><b>모르는 단어만</b> 누르면 ❌, 안 누르면 ✅예요.'
+    ? '① 뜻 떠올리기 → ② 눌러서 확인<br>③ 맞으면 되돌리기(✅) · 틀리면 그대로 ❌'
     : '3초 안에 뜻이 안 떠오르는 단어만 눌러요.<br>누르면 뜻이 보이고, 다시 누르면 취소돼요.';
   $('quick').classList.toggle('check-mode', check);
 }
@@ -161,7 +161,7 @@ function renderCheck() {
   }).join('');
   fitWords();
   const bad = ws.filter((w) => qs.picked.has(wkey(w))).length;
-  $('quickCount').innerHTML = `❌ 모름 <b>${bad}</b>개 · ✅ 앎 <b>${ws.length - bad}</b>개`;
+  $('quickCount').innerHTML = `✅ 맞음 <b>${ws.length - bad}</b>개 · ❌ 틀림 <b>${bad}</b>개`;
   $('quickPrev').classList.add('hidden');
   $('quickNext').textContent = last ? '🏁 체크 끝' : '다음 →';
 }
@@ -187,9 +187,9 @@ function checkNext() {
   renderProfileCard();
   const bads = qs.badWords;
   $('quickDoneTitle').textContent = '🎉 체크 끝!';
-  $('quickDoneText').innerHTML = `✅ 앎 <b>${qs.good}</b>개 · ❌ 모름 <b>${qs.bad}</b>개` +
-    (bads.length ? '<br>모르는 단어만 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
-  $('quickDoneTest').textContent = '🃏 모르는 단어 카드로 보기';
+  $('quickDoneText').innerHTML = `✅ 맞음 <b>${qs.good}</b>개 · ❌ 틀림 <b>${qs.bad}</b>개` +
+    (bads.length ? '<br>틀린 단어만 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
+  $('quickDoneTest').textContent = '🃏 틀린 단어 카드로 보기';
   $('quickDoneTest').classList.toggle('hidden', !bads.length);
   $('quickDoneHome').textContent = '오답 노트로';
   $('quickDone').classList.remove('hidden');
