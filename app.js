@@ -199,6 +199,7 @@ function renderCard() {
 function reveal() {
   if (quiz.revealed) return;
   quiz.revealed = true;
+  quiz.revealedAt = Date.now(); // 뜻이 나온 직후 같은 자리를 한 번 더 눌러 실수로 표시되지 않게
   $('qMeaning').classList.remove('hidden');
   $('tapHint').classList.add('hidden');
   $('flashcard').classList.add('revealed');
@@ -213,10 +214,12 @@ function undoMark() {
   quiz.i--;
   renderCard();
   reveal();
+  quiz.revealedAt = 0; // 되돌린 카드는 바로 다시 고를 수 있게
 }
 
 function mark(kind) {
   if (!quiz.revealed) return;
+  if (Date.now() - (quiz.revealedAt || 0) < 350) return; // 카드를 누르자마자(0.35초 안) 버튼이 눌린 건 무시
   const prevOk = pfMark(quiz.words[quiz.i], kind); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
   quiz.marks.push({ word: quiz.words[quiz.i], kind, prevOk });
   quiz.i++;

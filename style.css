@@ -663,3 +663,5 @@ button { font-family: inherit; cursor: pointer; }
 .fc-foot .btn.mark span { font-size: 20px; line-height: 1.2; }
 .flashcard .undo-btn { position: absolute; top: 16px; left: 14px; padding: 8px 14px; font-size: 14px; border-radius: 18px; }
 .flashcard { min-height: max(360px, calc(100vh - 150px)); min-height: max(360px, calc(100dvh - 150px)); }
+/* 두 번 톡 눌러도 화면이 확대되지 않게 */
+button, .flashcard, .qw { touch-action: manipulation; }
