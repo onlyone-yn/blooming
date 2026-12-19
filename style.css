@@ -652,3 +652,14 @@ button { font-family: inherit; cursor: pointer; }
 .note-day-row.open { background: var(--bg-mid); border-bottom: none; border-radius: 10px 10px 0 0; }
 .nlist { background: #fff; border: 1.5px solid var(--bg-mid); border-top: none; border-radius: 0 0 10px 10px; padding: 0 10px; }
 .nlist .nrow:last-child { border-bottom: none; }
+
+/* 카드 테스트: 버튼을 카드 안으로 (손 이동 줄이기) */
+.flashcard { min-height: 360px; padding: 64px 14px 14px; justify-content: flex-start; }
+.fc-body { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; }
+.fc-foot { width: 100%; min-height: 76px; display: flex; align-items: flex-end; justify-content: center; margin-top: 14px; }
+.fc-foot .tap-hint { margin: 0 0 18px; }
+.fc-foot .mark-btns { width: 100%; margin: 0; gap: 8px; }
+.fc-foot .btn.mark { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 2px 10px; font-size: 15px; border-radius: 14px; }
+.fc-foot .btn.mark span { font-size: 20px; line-height: 1.2; }
+.flashcard .undo-btn { position: absolute; top: 16px; left: 14px; padding: 8px 14px; font-size: 14px; border-radius: 18px; }
+.flashcard { min-height: max(360px, calc(100vh - 150px)); min-height: max(360px, calc(100dvh - 150px)); }

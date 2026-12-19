@@ -226,9 +226,9 @@ function mark(kind) {
 
 $('flashcard').addEventListener('click', reveal);
 $('speakBtn').addEventListener('click', (e) => { e.stopPropagation(); speak(quiz.words[quiz.i][1]); });
-$('undoBtn').addEventListener('click', undoMark);
+$('undoBtn').addEventListener('click', (e) => { e.stopPropagation(); undoMark(); });
 document.querySelectorAll('.mark').forEach((b) =>
-  b.addEventListener('click', () => mark(b.dataset.mark))
+  b.addEventListener('click', (e) => { e.stopPropagation(); mark(b.dataset.mark); })
 );
 
 document.addEventListener('keydown', (e) => {

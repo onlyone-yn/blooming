@@ -10,18 +10,18 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261219q" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261219s" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219q">
+<link rel="stylesheet" href="style.css?v=20261219s">
 </head>
 <body>
 
 <!-- 1. 시작 화면 -->
 <section id="home" class="screen">
   <header class="hero">
-    <img class="logo" src="flower.svg?v=20261219q" alt="">
+    <img class="logo" src="flower.svg?v=20261219s" alt="">
     <h1><span class="bloom">BLOOM</span>ing Camp</h1>
     <p class="sub-title">단어 테스트</p>
   </header>
@@ -91,22 +91,26 @@
 <section id="quiz" class="screen hidden">
   <div class="quiz-top">
     <button class="link" id="quitQuiz">← 그만하기</button>
-    <button class="undo-btn hidden" id="undoBtn">↶ 이전 카드</button>
     <span id="progressText"></span>
   </div>
   <div class="bar"><div id="progressBar"></div></div>
 
+  <!-- 카드 안에서 모두 누르도록: 위 왼쪽 ↶ 이전, 위 오른쪽 🔊, 아래쪽 (누르기 안내 → 맞음/헷갈림/틀림) -->
   <div id="flashcard" class="flashcard" tabindex="0">
+    <button type="button" class="undo-btn hidden" id="undoBtn">↶ 이전</button>
     <button type="button" id="speakBtn" class="speak-btn" aria-label="발음 듣기">🔊</button>
-    <div id="qWord" class="word"></div>
-    <div id="qMeaning" class="meaning hidden"></div>
-    <div id="tapHint" class="tap-hint">뜻을 떠올린 뒤 카드를 눌러서 확인하세요</div>
-  </div>
-
-  <div id="markBtns" class="mark-btns hidden">
-    <button class="btn mark good" data-mark="good">✅ 맞았어요</button>
-    <button class="btn mark save" data-mark="save">⭐ 헷갈려요</button>
-    <button class="btn mark bad" data-mark="bad">❌ 틀렸어요</button>
+    <div class="fc-body">
+      <div id="qWord" class="word"></div>
+      <div id="qMeaning" class="meaning hidden"></div>
+    </div>
+    <div class="fc-foot">
+      <div id="tapHint" class="tap-hint">뜻을 떠올린 뒤 카드를 눌러서 확인하세요</div>
+      <div id="markBtns" class="mark-btns hidden">
+        <button type="button" class="btn mark good" data-mark="good"><span>✅</span>맞았어요</button>
+        <button type="button" class="btn mark save" data-mark="save"><span>⭐</span>헷갈려요</button>
+        <button type="button" class="btn mark bad" data-mark="bad"><span>❌</span>틀렸어요</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -190,11 +194,11 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261219q"></script>
-<script src="app.js?v=20261219q"></script>
-<script src="review-image.js?v=20261219q"></script>
-<script src="profile.js?v=20261219q"></script>
-<script src="quick.js?v=20261219q"></script>
-<script src="update.js?v=20261219q"></script>
+<script src="words.js?v=20261219s"></script>
+<script src="app.js?v=20261219s"></script>
+<script src="review-image.js?v=20261219s"></script>
+<script src="profile.js?v=20261219s"></script>
+<script src="quick.js?v=20261219s"></script>
+<script src="update.js?v=20261219s"></script>
 </body>
 </html>
