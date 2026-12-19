@@ -647,3 +647,8 @@ button { font-family: inherit; cursor: pointer; }
 #quick.check-mode .qw:not(.on) { background: #eef8f1; border-color: #cfe9d8; }
 /* 버튼 아이콘+글자가 오른쪽으로 쏠려 보이지 않게 아이콘을 살짝 왼쪽으로 */
 .bi { margin-left: -0.25em; }
+/* 오답 노트 단어 목록: Day 줄은 연보라 음영, 펼친 단어 목록은 흰 상자 → Day 경계가 잘 보이게 */
+.note-day-row { background: var(--bg-light); border: none; border-radius: 10px; padding: 11px 12px; margin-top: 8px; }
+.note-day-row.open { background: var(--bg-mid); border-bottom: none; border-radius: 10px 10px 0 0; }
+.nlist { background: #fff; border: 1.5px solid var(--bg-mid); border-top: none; border-radius: 0 0 10px 10px; padding: 0 10px; }
+.nlist .nrow:last-child { border-bottom: none; }
