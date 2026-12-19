@@ -120,7 +120,7 @@ function pfMark(word, kind) {
   if (kind !== 'good') {
     noteMiss(p, k, kind);
   } else if (p.note[k] && p.note[k].okDay !== dayKey(Date.now()) && p.note[k].missDay !== dayKey(Date.now())) {
-    // 그날 ❌·⭐가 한 번이라도 있었으면 그날의 ⭕는 세지 않는다 (그날 결과 = 가장 나빴던 것: ❌ > ⭐ > ⭕)
+    // 그날 ❌·⭐가 한 번이라도 있었으면 그날의 ✅는 세지 않는다 (그날 결과 = 가장 나빴던 것: ❌ > ⭐ > ✅)
     p.note[k].ok = (p.note[k].ok || 0) + 1;
     p.note[k].okDay = dayKey(Date.now());
   }
@@ -408,7 +408,7 @@ $('profilePage').addEventListener('submit', (e) => {
 });
 
 /* ---------- 오답 노트 화면 ---------- */
-// Day별로 묶어서 보여주고, 테스트할 Day를 골라 그 Day의 오답만 테스트 (🃏 카드 / ✅ 체크 / 📄 시험지)
+// Day별로 묶어서 보여주고, 테스트할 Day를 골라 그 Day의 오답만 테스트 (🃏 카드 / ⚡ 체크 / 📄 시험지)
 let noteSel = new Set();
 
 function noteByDay(p) {
@@ -441,7 +441,7 @@ function renderNotePage(fresh) {
     <div class="quiz-top"><button class="link" data-back="1">← 돌아가기</button></div>
     <div class="card">
       <h2 class="note-title">📕 오답 노트 <span class="muted">${total}개</span><button type="button" class="help-btn ${noteHelp ? 'on' : ''}" data-note-help="1" aria-label="설명 보기">?</button></h2>
-      ${noteHelp ? `<p class="hint note-help">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>하루 결과는 <b>가장 나빴던 것 하나</b>만 기록돼요.<br>기록 우선순위: ❌ > ⭐ > ⭕<br><span class="okb strong">✔3</span> = 서로 다른 날 3번 연속 맞힘<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>` : ''}
+      ${noteHelp ? `<p class="hint note-help">❌ 틀리거나 ⭐ 헷갈린 단어가 Day별로 모여요.<br>하루 결과는 <b>가장 나빴던 것 하나</b>만 기록돼요.<br>기록 우선순위: ❌ > ⭐ > ✅<br><span class="okb strong">✔3</span> = 서로 다른 날 3번 연속 맞힘<br>이제 외웠다 싶은 단어는 <b>빼기</b>를 눌러 정리하세요.</p>` : ''}
       ${total ? `
         <div class="pg-head note-pick-head"><b>테스트할 Day</b>
           <button type="button" class="chip" data-note-all="1">${allPicked ? '모두 해제' : '모두 선택'}</button></div>
@@ -483,7 +483,7 @@ function renderNotePage(fresh) {
     <div class="quick-nav note-nav">
       <p class="note-nav-info">${picked ? `고른 Day의 오답 <b>${picked}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}>🃏 카드</button>
-      <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}>✅ 체크</button>
+      <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}>⚡ 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}>📄 시험지</button>
     </div>` : ''}`;
   show('notePage');

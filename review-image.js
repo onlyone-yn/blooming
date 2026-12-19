@@ -117,7 +117,7 @@ async function drawReviewImage(rows, counts) {
 
   // 맞음 / 헷갈림 / 틀림
   const boxes = [
-    ['⭕ 맞음', counts.good, c.good, c.goodBg],
+    ['✅ 맞음', counts.good, c.good, c.goodBg],
     ['⭐ 헷갈림', counts.save, c.accent, c.mid],
     ['❌ 틀림', counts.bad, c.bad, c.badBg],
   ];

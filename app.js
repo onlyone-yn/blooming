@@ -204,7 +204,7 @@ function reveal() {
   $('markBtns').classList.remove('hidden');
 }
 
-// ↶ 이전 카드: 방금 누른 ⭕⭐❌를 취소하고 그 카드로 돌아간다 (뜻이 보이는 상태로)
+// ↶ 이전 카드: 방금 누른 ✅⭐❌를 취소하고 그 카드로 돌아간다 (뜻이 보이는 상태로)
 function undoMark() {
   if (!quiz || !quiz.marks.length) return;
   const m = quiz.marks.pop();
