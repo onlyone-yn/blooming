@@ -53,6 +53,7 @@ function renderQuick() {
   fitWords();
   $('quickCount').innerHTML = `이 Day에서 고른 단어 <b>${dayPicked}</b>개 · 지금까지 <b>${qs.picked.size}</b>개`;
   $('quickPrev').classList.toggle('hidden', qs.i === 0);
+  $('quickPrev').textContent = '← 이전 Day';
   $('quickNext').textContent = last ? '🏁 선별 끝' : '다음 Day →';
 }
 
@@ -124,6 +125,7 @@ $('quickNext').addEventListener('click', () => {
   $('quickDoneHome').onclick = () => { $('quickDone').classList.add('hidden'); show('home'); };
 });
 $('quickPrev').addEventListener('click', () => {
+  if (qs.mode === 'check') { checkPrev(); return; }
   if (qs.i > 0) { qs.i--; renderQuick(); window.scrollTo(0, 0); }
 });
 $('quitQuick').addEventListener('click', () => {
@@ -143,7 +145,7 @@ function checkStart(words) {
   const list = shuffle([...words]);
   const pages = [];
   for (let i = 0; i < list.length; i += CHECK_PAGE) pages.push(list.slice(i, i + CHECK_PAGE));
-  qs = { mode: 'check', pages, i: 0, picked: new Set(), star: new Set(), good: 0, save: 0, bad: 0, againWords: [] };
+  qs = { mode: 'check', pages, i: 0, picked: new Set(), star: new Set(), snaps: [] }; // snaps[페이지] = 기록 전 오답 노트 상태 (이전 페이지로 갈 때 되돌리기용)
   setQuickTexts();
   show('quick');
   renderQuick();
@@ -166,35 +168,50 @@ function renderCheck() {
   const sv = ws.filter((w) => qs.star.has(wkey(w))).length;
   const bad = ws.filter((w) => qs.picked.has(wkey(w))).length - sv;
   $('quickCount').innerHTML = `✅ 맞음 <b>${ws.length - bad - sv}</b> · ⭐ 헷갈림 <b>${sv}</b> · ❌ 틀림 <b>${bad}</b>`;
-  $('quickPrev').classList.add('hidden');
+  $('quickPrev').classList.toggle('hidden', qs.i === 0);
+  $('quickPrev').textContent = '← 이전';
   $('quickNext').textContent = last ? '🏁 체크 끝' : '다음 →';
 }
 function checkRecordPage() {
   const p = me();
   if (!p) return;
   const today = dayKey(Date.now());
+  const snap = new Map();
   for (const w of qs.pages[qs.i]) {
     const k = wkey(w);
-    if (qs.picked.has(k)) {
-      const kind = qs.star.has(k) ? 'save' : 'bad';
-      noteMiss(p, k, kind); qs[kind]++; qs.againWords.push(w);
-    }
+    snap.set(k, noteSnap(p, k));
+    if (qs.picked.has(k)) noteMiss(p, k, qs.star.has(k) ? 'save' : 'bad');
     else {
-      qs.good++;
       const x = p.note[k];
       if (x && x.okDay !== today && x.missDay !== today) { x.ok = (x.ok || 0) + 1; x.okDay = today; }
     }
   }
+  qs.snaps[qs.i] = snap;
   pfSave();
+}
+// ← 이전: 앞 페이지에 기록했던 것을 되돌리고 그 페이지로 (다시 '다음'을 누르면 새로 기록)
+function checkPrev() {
+  if (qs.i === 0) return;
+  qs.i--;
+  const p = me(), snap = qs.snaps[qs.i];
+  if (p && snap) {
+    for (const [k, prev] of snap) { if (prev === null) delete p.note[k]; else p.note[k] = prev; }
+    qs.snaps[qs.i] = null;
+    pfSave();
+  }
+  renderQuick(); window.scrollTo(0, 0);
 }
 function checkNext() {
   checkRecordPage();
   if (qs.i < qs.pages.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
   pfCompleted(); // 오늘 공부한 날로 기록
   renderProfileCard();
-  const bads = qs.againWords; // 틀림 + 헷갈림
+  const all = qs.pages.flat();
+  const bads = all.filter((w) => qs.picked.has(wkey(w))); // 틀림 + 헷갈림
+  const sv = bads.filter((w) => qs.star.has(wkey(w))).length;
+  const cnt = { good: all.length - bads.length, save: sv, bad: bads.length - sv };
   $('quickDoneTitle').textContent = '🎉 체크 끝!';
-  $('quickDoneText').innerHTML = `✅ 맞음 <b>${qs.good}</b> · ⭐ 헷갈림 <b>${qs.save}</b> · ❌ 틀림 <b>${qs.bad}</b>` +
+  $('quickDoneText').innerHTML = `✅ 맞음 <b>${cnt.good}</b> · ⭐ 헷갈림 <b>${cnt.save}</b> · ❌ 틀림 <b>${cnt.bad}</b>` +
     (bads.length ? '<br>헷갈리거나 틀린 단어를 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
   $('quickDoneTest').textContent = '🃏 다시 볼 단어 카드로 보기';
   $('quickDoneTest').classList.toggle('hidden', !bads.length);
