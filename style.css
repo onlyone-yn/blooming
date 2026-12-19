@@ -244,6 +244,10 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 /* 제목·부제목 글꼴: 카페24 써라운드 (fonts 폴더) */
+/* 제목 글꼴(Cafe24 써라운드)은 데이터 절약을 위해 쓰는 글자만 남긴 파일 (원본은 fonts/original/)
+   들어 있는 글자: 영어·숫자·기호 전부 + 한글 "단어테스트오답노트숙" + "·"
+   쓰는 곳: 첫 화면 제목·부제(.hero), 시험지 제목(.page-head h3)
+   ⚠️ 여기에 다른 한글을 쓰게 되면 그 글자는 일반 글씨로 보인다 → 글자를 추가해서 다시 만들고, 선생님께 꼭 알린다 */
 @font-face {
   font-family: "Cafe24Ssurround";
   src: url("fonts/Cafe24Ssurround.woff2") format("woff2"), url("fonts/Cafe24Ssurround.woff") format("woff");
