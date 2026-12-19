@@ -14,7 +14,8 @@ function quickStart() {
   if (!needWords()) return;
   const words = pool();
   const days = [...new Set(words.map((w) => w[0]))].sort((a, b) => a - b);
-  qs = { days, i: 0, words, picked: new Set(), snap: new Map() };
+  qs = { mode: 'quick', days, i: 0, words, picked: new Set(), snap: new Map() };
+  setQuickTexts();
   show('quick'); // 화면에 먼저 보여야 글씨 크기를 잴 수 있다
   renderQuick();
 }
@@ -24,7 +25,16 @@ function quickDayWords() {
   return qs.words.filter((w) => w[0] === d);
 }
 
+function setQuickTexts() {
+  const check = qs.mode === 'check';
+  $('quickHint').innerHTML = check
+    ? '영어를 보고 뜻을 떠올려 보세요.<br><b>모르는 단어만</b> 누르면 ❌, 안 누르면 ⭕예요.'
+    : '3초 안에 뜻이 안 떠오르는 단어만 눌러요.<br>누르면 뜻이 보이고, 다시 누르면 취소돼요.';
+  $('quick').classList.toggle('check-mode', check);
+}
+
 function renderQuick() {
+  if (qs.mode === 'check') { renderCheck(); return; }
   const p = me();
   const d = qs.days[qs.i];
   const ws = quickDayWords();
@@ -65,6 +75,11 @@ $('quickGrid').addEventListener('click', (e) => {
   if (!b) return;
   const p = me();
   const k = b.dataset.k;
+  if (qs.mode === 'check') { // 체크: 고르기/취소만 (기록은 페이지를 넘길 때)
+    qs.picked.has(k) ? qs.picked.delete(k) : qs.picked.add(k);
+    const y = window.scrollY; renderQuick(); window.scrollTo(0, y);
+    return;
+  }
   if (qs.picked.has(k)) {
     // 취소: 고르기 전 상태로 되돌린다 (이번에 새로 담긴 단어였으면 다시 빠짐)
     qs.picked.delete(k);
@@ -88,6 +103,7 @@ function markQuickDaySeen() {
   pfSave();
 }
 $('quickNext').addEventListener('click', () => {
+  if (qs.mode === 'check') { checkNext(); return; }
   markQuickDaySeen();
   if (qs.i < qs.days.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
   // 선별 끝: 고른 단어로 바로 카드 테스트 할지, 첫 화면으로 갈지 고르기
@@ -96,7 +112,11 @@ $('quickNext').addEventListener('click', () => {
   if (!picked.length) { alert('선별 끝! 이번에 고른 단어가 없어요.'); show('home'); return; }
   pfCompleted(); // 빠른 선별을 끝내고 오답 노트에 추가했으니 오늘 공부한 날로 기록
   // 끝 창: [카드 테스트하기] [처음으로]
+  $('quickDoneTitle').textContent = '✅ 선별 끝!';
   $('quickDoneText').innerHTML = `⭐ <b>${picked.length}개</b>를 오답 노트에 추가했어요.<br>방금 고른 단어로 바로 테스트해 볼까요?`;
+  $('quickDoneTest').textContent = '🃏 카드 테스트하기';
+  $('quickDoneTest').classList.remove('hidden');
+  $('quickDoneHome').textContent = '처음으로';
   $('quickDone').classList.remove('hidden');
   $('quickDoneTest').onclick = () => { $('quickDone').classList.add('hidden'); startQuiz(shuffle(picked)); };
   $('quickDoneHome').onclick = () => { $('quickDone').classList.add('hidden'); show('home'); };
@@ -105,7 +125,74 @@ $('quickPrev').addEventListener('click', () => {
   if (qs.i > 0) { qs.i--; renderQuick(); window.scrollTo(0, 0); }
 });
 $('quitQuick').addEventListener('click', () => {
+  if (qs && qs.mode === 'check') { // 이미 넘긴 페이지는 기록됨, 지금 페이지는 기록 안 됨
+    renderProfileCard(); renderNotePage(false); return;
+  }
   renderProfileCard(); // 고른 단어는 이미 오답 노트에 저장돼 있다
   show('home');
 });
 $('quickStart').addEventListener('click', quickStart);
+
+/* ✅ 오답 체크: 오답 노트 단어를 섞어서 한 화면에 30개씩. 영어만 보고, 모르는 단어만 눌러 ❌
+   - 안 누른 단어 = ⭕ (✔ 연속 맞힘 +1, 하루 한 번만), 누른 단어 = ❌ (✔ 0부터)
+   - 기록은 '다음'·'체크 끝'을 누를 때 그 페이지만. 하루 결과는 가장 나빴던 것 (❌ > ⭐ > ⭕) */
+const CHECK_PAGE = 30;
+function checkStart(words) {
+  const list = shuffle([...words]);
+  const pages = [];
+  for (let i = 0; i < list.length; i += CHECK_PAGE) pages.push(list.slice(i, i + CHECK_PAGE));
+  qs = { mode: 'check', pages, i: 0, picked: new Set(), good: 0, bad: 0, badWords: [] };
+  setQuickTexts();
+  show('quick');
+  renderQuick();
+  window.scrollTo(0, 0);
+}
+function renderCheck() {
+  const ws = qs.pages[qs.i];
+  const n = qs.pages.length, last = qs.i === n - 1;
+  $('quickTitle').textContent = n > 1 ? `✅ 오답 체크 ${qs.i + 1}/${n}` : '✅ 오답 체크';
+  $('quickProgress').textContent = `${qs.i + 1} / ${n}`;
+  $('quickBar').style.width = ((qs.i + 1) / n) * 100 + '%';
+  $('quickGrid').innerHTML = ws.map((w) => {
+    const k = wkey(w), on = qs.picked.has(k);
+    return `<button type="button" class="qw ${on ? 'on' : ''}" data-k="${escH(k)}">
+      <span class="qw-en">${escH(w[1])}</span>
+      ${on ? `<span class="qw-ko">${escH(w[2])} <span class="qw-say say" data-say="${escH(w[1])}">🔊</span></span>` : ''}</button>`;
+  }).join('');
+  fitWords();
+  const bad = ws.filter((w) => qs.picked.has(wkey(w))).length;
+  $('quickCount').innerHTML = `❌ 모름 <b>${bad}</b>개 · ⭕ 앎 <b>${ws.length - bad}</b>개`;
+  $('quickPrev').classList.add('hidden');
+  $('quickNext').textContent = last ? '✅ 체크 끝' : '다음 →';
+}
+function checkRecordPage() {
+  const p = me();
+  if (!p) return;
+  const today = dayKey(Date.now());
+  for (const w of qs.pages[qs.i]) {
+    const k = wkey(w);
+    if (qs.picked.has(k)) { noteMiss(p, k, 'bad'); qs.bad++; qs.badWords.push(w); }
+    else {
+      qs.good++;
+      const x = p.note[k];
+      if (x && x.okDay !== today && x.missDay !== today) { x.ok = (x.ok || 0) + 1; x.okDay = today; }
+    }
+  }
+  pfSave();
+}
+function checkNext() {
+  checkRecordPage();
+  if (qs.i < qs.pages.length - 1) { qs.i++; renderQuick(); window.scrollTo(0, 0); return; }
+  pfCompleted(); // 오늘 공부한 날로 기록
+  renderProfileCard();
+  const bads = qs.badWords;
+  $('quickDoneTitle').textContent = '✅ 체크 끝!';
+  $('quickDoneText').innerHTML = `⭕ 앎 <b>${qs.good}</b>개 · ❌ 모름 <b>${qs.bad}</b>개` +
+    (bads.length ? '<br>모르는 단어만 카드로 다시 볼까요?' : '<br>모두 알고 있어요! 👏');
+  $('quickDoneTest').textContent = '🃏 모르는 단어 카드로 보기';
+  $('quickDoneTest').classList.toggle('hidden', !bads.length);
+  $('quickDoneHome').textContent = '오답 노트로';
+  $('quickDone').classList.remove('hidden');
+  $('quickDoneTest').onclick = () => { $('quickDone').classList.add('hidden'); startQuiz(shuffle([...bads])); };
+  $('quickDoneHome').onclick = () => { $('quickDone').classList.add('hidden'); $('quickDoneTest').classList.remove('hidden'); renderNotePage(false); };
+}

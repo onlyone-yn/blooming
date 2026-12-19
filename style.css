@@ -620,3 +620,12 @@ button { font-family: inherit; cursor: pointer; }
 .bk-msg { margin: 8px 0 0; font-size: 13px; }
 #bkBox + .btn { margin-top: 14px; }
 #bkCode { font-size: 13px; height: 64px; color: var(--muted); }
+
+/* 오답 노트: 카드 / 체크 / 시험지 */
+.note-nav { grid-template-columns: 1fr 1fr 1fr; }
+.note-nav .btn { padding: 13px 4px; font-size: 15.5px; white-space: nowrap; }
+.note-nav-info { grid-column: 1 / -1; margin: 0 0 2px; text-align: center; font-size: 13.5px; color: var(--text); }
+.note-nav-info b { color: var(--accent); }
+/* 오답 체크: 고른 단어는 ❌ 표시 */
+#quick.check-mode .qw.on { background: #fdeceb; border-color: #e9a7a2; }
+#quick.check-mode .qw.on::after { content: '❌'; font-size: 12px; top: -6px; }

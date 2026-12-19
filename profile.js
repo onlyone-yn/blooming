@@ -408,7 +408,7 @@ $('profilePage').addEventListener('submit', (e) => {
 });
 
 /* ---------- 오답 노트 화면 ---------- */
-// Day별로 묶어서 보여주고, 테스트할 Day를 골라 그 Day의 오답만 카드 테스트
+// Day별로 묶어서 보여주고, 테스트할 Day를 골라 그 Day의 오답만 테스트 (🃏 카드 / ✅ 체크 / 📄 시험지)
 let noteSel = new Set();
 
 function noteByDay(p) {
@@ -481,8 +481,9 @@ function renderNotePage(fresh) {
       }).join('')}
     </div>
     <div class="quick-nav note-nav">
-      <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}>
-        ${picked ? `🃏 오답 테스트 (${picked}개)` : 'Day를 골라 주세요'}</button>
+      <p class="note-nav-info">${picked ? `고른 Day의 오답 <b>${picked}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
+      <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}>🃏 카드</button>
+      <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}>✅ 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}>📄 시험지</button>
     </div>` : ''}`;
   show('notePage');
@@ -525,6 +526,9 @@ $('notePage').addEventListener('click', (e) => {
     const days = [...noteSel].sort((a, b) => a - b);
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
     if (words.length) makeNoteSheet(words, `오답 노트 Day ${dayListText(days)}`);
+  } else if (e.target.closest('[data-note-check]')) {
+    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    if (words.length) checkStart(words);
   } else if (e.target.closest('[data-note-test]')) {
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
     if (words.length) startQuiz(shuffle(words));
