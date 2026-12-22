@@ -665,3 +665,4 @@ button { font-family: inherit; cursor: pointer; }
 .flashcard { min-height: max(360px, calc(100vh - 150px)); min-height: max(360px, calc(100dvh - 150px)); }
 /* 두 번 톡 눌러도 화면이 확대되지 않게 */
 button, .flashcard, .qw { touch-action: manipulation; }
+.pf-info .warn-b { color: #d64545; }

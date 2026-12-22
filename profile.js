@@ -269,7 +269,7 @@ function renderProfilePage() {
       <p class="pf-warn">⚠️ 항상 <b>같은 방법</b>으로 들어오세요.<br>카톡 ↔ 인터넷 앱은 기록이 따로 저장돼요.</p>
       <div class="pf-info">
         <p>• 기록은 <b>지금 접속한 앱에만</b> 저장돼요.</p>
-        <p>• 다른 폰·앱으로 옮길 땐 <b>💾 기록 백업</b>을 쓰세요.</p>
+        <p>• 다른 폰·앱으로 옮길 땐 <b>💾 기록 백업</b>을 쓰세요.<br>&nbsp;&nbsp;&nbsp;백업은 <b>그때까지의 기록을 한 번 옮기는 것</b>이라<br>&nbsp;&nbsp;&nbsp;<b class="warn-b">실시간으로 연동되지 않아요.</b><br>&nbsp;&nbsp;&nbsp;공부는 <b>한 기기에서만</b> 하세요.</p>
         <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br>&nbsp;&nbsp;&nbsp;발음을 들으려면 <b>처음부터 사파리·크롬 등</b><br>&nbsp;&nbsp;&nbsp;<b>인터넷 앱</b>으로 링크를 열고 프로필을 만드세요.</p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
@@ -285,7 +285,7 @@ function renderProfilePage() {
         <button class="btn primary">새 프로필 만들기</button>
       </form>
       <h3 class="pf-sub">💾 기록 백업</h3>
-      <p class="hint bk-hint">휴대폰을 바꾸거나 다른 앱으로 옮길 때 써요.</p>
+      <p class="hint bk-hint">휴대폰을 바꾸거나 다른 앱으로 옮길 때 써요.<br>실시간 연동이 아니라서, 불러오면<br><b>백업한 때의 기록</b>으로 바뀌어요.</p>
       <div class="bk-btns">
         ${me() ? '<button type="button" class="btn secondary" data-bk="make">백업 코드 만들기</button>' : ''}
         <button type="button" class="btn secondary" data-bk="load">코드로 불러오기</button>
