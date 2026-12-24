@@ -188,7 +188,7 @@ function renderProfileCard() {
   const box = $('profileCard');
   if (!p) {
     box.innerHTML = `
-      <div class="pf-head"><h2>👤 나의 프로필</h2></div>
+      <div class="pf-head"><h2>🖤 나의 프로필</h2></div>
       <p class="hint pf-intro">프로필을 만들면 <b>오답 노트</b>와 <b>Day별 암기율</b>이<br>이 휴대폰에 저장돼요. (선택 사항)</p>
       <p class="pf-warn">⚠️ 기록이 이어지려면 <b>항상 같은 방법</b>으로<br>들어오세요. (예: 늘 카톡 링크로)</p>
       <button type="button" class="btn secondary wide" data-pf="manage">프로필 만들기</button>`;
@@ -198,7 +198,7 @@ function renderProfileCard() {
   const noteN = noteWords(p).length;
   box.innerHTML = `
     <div class="pf-head">
-      <h2>👤 ${escH(p.name)}${streak(p) ? ` <span class="streak">🔥 ${streak(p)}일 연속</span>` : ''}</h2>
+      <h2>🖤 ${escH(p.name)}${streak(p) ? ` <span class="streak">🔥 ${streak(p)}일 연속</span>` : ''}</h2>
       <button type="button" class="chip" data-pf="manage">프로필 변경</button>
     </div>
     ${s && s.marks.length ? `<button type="button" class="btn primary wide" data-pf="resume">▶ 이어서 풀기 · ${s.marks.length} / ${s.keys.length}</button>` : ''}
@@ -260,7 +260,7 @@ $('profileCard').addEventListener('click', (e) => {
 function renderProfilePage() {
   $('profilePage').innerHTML = `
     <div class="card">
-      ${pfdb.active ? '<h2>👤 프로필</h2>' : `
+      ${pfdb.active ? '<h2>🖤 프로필</h2>' : `
       <div class="pf-welcome">
         <img src="flower.svg" alt="">
         <h2>프로필을 만들어 주세요</h2>
