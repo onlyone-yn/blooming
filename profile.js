@@ -426,6 +426,11 @@ function noteByDay(p) {
 
 let noteOpen = new Set(); // 단어 목록에서 펼쳐 둔 Day
 let noteHelp = false;      // 오답 노트 설명(?) 펼침
+let noteCount = 100;       // 오답 노트 문제 개수 (첫 화면처럼 고른 Day의 오답 중 이만큼 랜덤)
+const notePickedWords = (p) => noteWords(p).filter((w) => noteSel.has(w[0]));
+const noteUse = (n) => Math.max(1, Math.min(Math.floor(noteCount) || 0, n));
+// 고른 Day의 오답에서 고른 개수만큼 랜덤으로
+const notePick = (p) => { const ws = notePickedWords(p); return shuffle(ws).slice(0, noteUse(ws.length)); };
 
 function renderNotePage(fresh) {
   const p = me();
@@ -454,6 +459,20 @@ function renderNotePage(fresh) {
           }).join('')}
         </div>
         <p class="hint note-legend">칸 아래 숫자는 오답 개수 · 누르면 고르기/빼기</p>
+        <h3 class="note-count-h"><b>문제 개수</b><span class="pool-inline">선택된 단어: <b id="noteUseN">${picked ? noteUse(picked) : 0}</b>/${picked}개</span></h3>
+        <div class="row count-row note-count-row">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-nc="-10">−10</button>
+            <input id="noteCount" type="number" min="1" value="${noteCount}" inputmode="numeric">
+            <button type="button" class="step-btn" data-nc="10">+10</button>
+          </div>
+          <div class="presets">
+            <button type="button" class="chip" data-ncs="20">20</button>
+            <button type="button" class="chip" data-ncs="50">50</button>
+            <button type="button" class="chip" data-ncs="100">100</button>
+            <button type="button" class="chip" data-ncs="all">전체</button>
+          </div>
+        </div>
       ` : '<p class="hint">아직 모인 단어가 없어요. 카드 테스트나 빠른 선별을 하면 채워져요.</p>'}
     </div>
     ${total ? `
@@ -481,7 +500,7 @@ function renderNotePage(fresh) {
       }).join('')}
     </div>
     <div class="quick-nav note-nav">
-      <p class="note-nav-info">${picked ? `선택한 Day의 오답 <b>${picked}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
+      <p class="note-nav-info" id="noteNavInfo">${picked ? `선택한 Day의 오답 ${picked}개 중 <b>${noteUse(picked)}</b>개로 테스트` : '테스트할 Day를 골라 주세요'}</p>
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}><span class="bi">🃏</span> 카드</button>
       <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}><span class="bi">⚡</span> 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}><span class="bi">📄</span> 시험지</button>
@@ -493,6 +512,14 @@ function rerenderNote() {
   const y = window.scrollY; renderNotePage(false); window.scrollTo(0, y); // 보던 위치 유지
 }
 
+// 문제 개수를 직접 입력: 화면을 다시 그리지 않고 숫자만 바꾼다 (입력 중 키보드가 닫히지 않게)
+$('notePage').addEventListener('input', (e) => {
+  if (e.target.id !== 'noteCount') return;
+  noteCount = +e.target.value;
+  const n = me() ? notePickedWords(me()).length : 0;
+  if ($('noteUseN')) $('noteUseN').textContent = n ? noteUse(n) : 0;
+  if (n && $('noteNavInfo')) $('noteNavInfo').innerHTML = `선택한 Day의 오답 ${n}개 중 <b>${noteUse(n)}</b>개로 테스트`;
+});
 $('notePage').addEventListener('click', (e) => {
   const s = e.target.closest('[data-say]');
   if (s) { speak(s.dataset.say); return; }
@@ -522,16 +549,25 @@ $('notePage').addEventListener('click', (e) => {
     const days = [...noteByDay(p).keys()];
     noteSel = noteSel.size === days.length ? new Set() : new Set(days);
     rerenderNote();
+  } else if (e.target.closest('[data-nc]')) {          // 문제 개수 −10 / +10
+    const n = notePickedWords(p).length;
+    noteCount = (Math.floor(noteCount) || 0) + +e.target.closest('[data-nc]').dataset.nc;
+    noteCount = n ? Math.max(1, Math.min(noteCount, n)) : Math.max(1, noteCount);
+    rerenderNote();
+  } else if (e.target.closest('[data-ncs]')) {         // 20 / 50 / 100 / 전체
+    const v = e.target.closest('[data-ncs]').dataset.ncs;
+    noteCount = v === 'all' ? Math.max(1, notePickedWords(p).length) : +v;
+    rerenderNote();
   } else if (e.target.closest('[data-note-sheet]')) {
     const days = [...noteSel].sort((a, b) => a - b);
-    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    const words = notePick(p);
     if (words.length) makeNoteSheet(words, `오답 노트 Day ${dayListText(days)}`);
   } else if (e.target.closest('[data-note-check]')) {
-    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    const words = notePick(p);
     if (words.length) checkStart(words);
   } else if (e.target.closest('[data-note-test]')) {
-    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
-    if (words.length) startQuiz(shuffle(words), 'note');
+    const words = notePick(p);
+    if (words.length) startQuiz(words, 'note');
   } else if (e.target.closest('[data-back]')) show('home');
 });
 

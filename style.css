@@ -678,3 +678,18 @@ button, .flashcard, .qw { touch-action: manipulation; }
 #notices .notice + .notice { margin-top: 8px; }
 #ddayLabel { display: flex; align-items: center; gap: 8px; }
 #ddayLabel i { font-style: normal; }
+
+/* 오답 노트: 문제 개수 */
+.note-count-h { margin: 16px 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--dark); }
+.note-count-h .pool-inline { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.note-count-h .pool-inline b { color: var(--accent); }
+.count-row .chip { white-space: nowrap; flex: none; }
+.count-row .stepper { flex: none; }
+@media (max-width: 380px) {
+  .note-count-row { gap: 4px; }
+  .note-count-row .step-btn { width: 38px; padding: 7px 3px; }
+  .note-count-row input[type=number] { width: 44px; }
+  .note-count-row .presets { gap: 3px; }
+  .note-count-row .chip { padding: 6px 6px; }
+}
+@media (max-width: 340px) { .note-count-row { flex-wrap: wrap; row-gap: 6px; } }
