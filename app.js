@@ -504,3 +504,22 @@ if (document.fonts && document.fonts.load) document.fonts.load('40px "Archivo Bl
   });
   $('ddayBadge').textContent = days === 0 ? 'D-DAY' : 'D-' + days;
 })();
+
+// 공지: data-date 날짜와 다음 날까지 보이고, 그다음 날부터 숨김 (공지가 하나도 안 남으면 공지 칸도 숨김)
+function showNotices() {
+  const box = $('notices');
+  if (!box) return;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let left = 0;
+  box.querySelectorAll('.notice').forEach((n) => {
+    const [y, m, d] = (n.dataset.date || '').split('-').map(Number);
+    const old = y && Math.round((today - new Date(y, m - 1, d)) / 86400000) >= 2;
+    n.classList.toggle('expired', !!old);
+    if (!old && !n.classList.contains('hidden')) left++;
+  });
+  box.classList.toggle('hidden', left === 0);
+}
+showNotices();
+// 사이트를 켜 둔 채 날짜가 바뀌어도 다시 열면 맞게
+document.addEventListener('visibilitychange', () => { if (!document.hidden) showNotices(); });
