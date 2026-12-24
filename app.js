@@ -495,6 +495,12 @@ if (document.fonts && document.fonts.load) document.fonts.load('40px "Archivo Bl
   const now = new Date();
   const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
   if (days < 0) { box.classList.add('hidden'); return; }
-  $('ddayLabel').textContent = box.dataset.label || '';
+  // '3차 누적 · 27~40' → 조각마다 나누고 D-day 앞에도 점을 넣어, 점 양옆 간격을 모두 같게
+  const lab = $('ddayLabel');
+  lab.textContent = '';
+  (box.dataset.label || '').split('·').map((t) => t.trim()).filter(Boolean).forEach((t) => {
+    const sp = document.createElement('span'); sp.textContent = t; lab.appendChild(sp);
+    const dot = document.createElement('i'); dot.textContent = '·'; lab.appendChild(dot);
+  });
   $('ddayBadge').textContent = days === 0 ? 'D-DAY' : 'D-' + days;
 })();

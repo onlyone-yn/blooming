@@ -675,3 +675,5 @@ button, .flashcard, .qw { touch-action: manipulation; }
 .dday-line span { white-space: nowrap; }
 .dday-line b { font-family: "Archivo Black", sans-serif; font-style: italic; font-weight: 400; background: var(--dark); color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 19px; letter-spacing: .5px; white-space: nowrap; }
 #notices .notice + .notice { margin-top: 8px; }
+#ddayLabel { display: flex; align-items: center; gap: 8px; }
+#ddayLabel i { font-style: normal; }
