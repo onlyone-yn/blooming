@@ -436,9 +436,9 @@ fillDays();
 updateCount();
 
 // 공지의 '이 범위로 선택': 공지에 적힌 Day 범위를 바로 고른다
-$('notice').addEventListener('click', (e) => {
+$('notices').addEventListener('click', (e) => {
   if (!e.target.closest('.notice-btn')) return;
-  const n = $('notice').dataset;
+  const n = e.target.closest('.notice').dataset;
   $('dayFrom').value = n.from;
   $('dayTo').value = n.to;
   if (n.type) setWordType(n.type); // 공지에 적힌 출제 단어(단어만 등)도 함께 고른다
@@ -466,4 +466,35 @@ $('notice').addEventListener('click', (e) => {
   updateCount();
   makeSheet();
   history.replaceState(null, '', location.pathname);
+})();
+
+// 첫 화면 제목: 화면 폭에 꽉 차게 글씨 크기를 맞춘다 (글꼴이 늦게 와도 다시 맞춤)
+function fitHeroTitle() {
+  const h = $('heroTitle');
+  if (!h || !h.offsetParent) return;
+  const W = h.parentElement.clientWidth;
+  h.style.fontSize = '40px';
+  h.style.display = 'inline-block';
+  const k = W / h.scrollWidth;
+  h.style.display = '';
+  h.style.fontSize = Math.min(64, 40 * k * 0.985) + 'px';
+}
+fitHeroTitle();
+window.addEventListener('resize', fitHeroTitle);
+// 첫 화면이 처음 보일 때(프로필 만든 뒤 등)도 다시 맞춘다
+if (window.ResizeObserver) { const heroRO = new ResizeObserver(() => fitHeroTitle()); heroRO.observe($('heroTitle').parentElement); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeroTitle);
+if (document.fonts && document.fonts.load) document.fonts.load('40px "Archivo Black"').then(fitHeroTitle).catch(() => {});
+
+// D-day: 시험 날짜까지 남은 날 (당일 D-DAY, 지나면 숨김)
+(function showDday() {
+  const box = $('ddayLine');
+  if (!box) return;
+  const [y, m, d] = (box.dataset.date || '').split('-').map(Number);
+  if (!y) { box.classList.add('hidden'); return; }
+  const now = new Date();
+  const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  if (days < 0) { box.classList.add('hidden'); return; }
+  $('ddayLabel').textContent = box.dataset.label || '';
+  $('ddayBadge').textContent = days === 0 ? 'D-DAY' : 'D-' + days;
 })();
