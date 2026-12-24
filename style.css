@@ -694,3 +694,8 @@ button, .flashcard, .qw { touch-action: manipulation; }
 }
 @media (max-width: 340px) { .count-row { flex-wrap: wrap; row-gap: 6px; } }
 .notice.expired { display: none !important; }
+/* 첫 화면 큰 버튼 3개: 단어왕처럼 살짝 작게 */
+#home .quick-btn, #home .sub-btn { padding: 11px 14px; font-size: 16px; gap: 1px; }
+#home .quick-btn small, #home .sub-btn small { font-size: 12px; }
+#home .quick-btn { margin: 16px 0 10px; }
+#home .actions { gap: 10px; }
