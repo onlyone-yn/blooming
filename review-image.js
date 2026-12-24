@@ -8,7 +8,7 @@ const RI = {
   font: '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
   c: {
     bg: '#F3EEFB', card: '#ffffff', mid: '#E3D9F5', point: '#B39DDB',
-    sub: '#7E57C2', accent: '#3E2391', dark: '#2E1A5C', text: '#2b2833',
+    sub: '#7E57C2', accent: '#2E1A5C', dark: '#2E1A5C', text: '#2b2833',
     muted: '#8a8496', line: '#ECE6F6',
     good: '#2e9e5b', goodBg: '#e8f6ee', bad: '#d64545', badBg: '#fbeaea',
   },
