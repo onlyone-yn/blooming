@@ -572,6 +572,16 @@ $('notePage').addEventListener('click', (e) => {
 });
 
 pfLoad();
+/* 같은 폰에서 사이트를 두 탭(창)으로 열었을 때: 다른 탭이 기록을 저장하면 이 탭도 최신 기록으로 바꾼다.
+   (안 그러면 뒤에 있던 탭이 예전 기록으로 덮어써서 오답 노트가 사라질 수 있다) */
+window.addEventListener('storage', (e) => {
+  if (e.key !== PF_KEY) return;
+  pfLoad();
+  const home = document.getElementById('home');
+  if (home && !home.classList.contains('hidden')) renderProfileCard();
+});
+// 브라우저가 공간 정리할 때 기록을 지우지 않게 요청 (지원하는 브라우저만)
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* 무시 */ }
 renderProfileCard();
 // 프로필 필수: 프로필이 없으면 프로필 만들기 화면부터 (카톡에서 인쇄하려고 넘어온 시험지 주소는 예외)
 if (!me() && $('sheet').classList.contains('hidden')) renderProfilePage();
