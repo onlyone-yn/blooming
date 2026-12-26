@@ -513,8 +513,11 @@ function showNotices() {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let left = 0;
   box.querySelectorAll('.notice').forEach((n) => {
+    // data-until(보이는 마지막 날)이 있으면 그날까지, 없으면 data-date 다음 날까지
+    const until = (n.dataset.until || '').split('-').map(Number);
     const [y, m, d] = (n.dataset.date || '').split('-').map(Number);
-    const old = y && Math.round((today - new Date(y, m - 1, d)) / 86400000) >= 2;
+    const old = until[0] ? today > new Date(until[0], until[1] - 1, until[2])
+      : y && Math.round((today - new Date(y, m - 1, d)) / 86400000) >= 2;
     n.classList.toggle('expired', !!old);
     if (!old && !n.classList.contains('hidden')) left++;
   });

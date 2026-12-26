@@ -10,11 +10,11 @@
 <!-- 수정할 때마다 아래 파일 주소의 ?v= 값을 바꿔야 휴대폰에서도 바로 새 버전이 보인다 -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>BLOOMing Camp 단어 테스트</title>
-<link rel="icon" href="flower.svg?v=20261226a" type="image/svg+xml">
+<link rel="icon" href="flower.svg?v=20261226b" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226a">
+<link rel="stylesheet" href="style.css?v=20261226b">
 </head>
 <body>
 
@@ -28,9 +28,10 @@
 
   <!-- 공지: 한 줄에 공지 하나 (.notice). 문구와 범위(data-from, data-to), 출제 단어(data-type: idiom 숙어만 / word 단어만 / all 전체)만 바꾸면 된다.
        줄을 늘리려면 .notice 한 줄을 복사해서 붙이고, 공지를 숨기려면 class에 hidden 추가
-       data-date(공지 날짜)를 적으면 그 날짜와 다음 날까지 보이고, 그다음 날부터 저절로 사라진다 -->
+       data-date(공지 날짜)를 적으면 그 날짜와 다음 날까지 보이고, 그다음 날부터 저절로 사라진다
+       더 오래 보이게 하려면 data-until="보이는 마지막 날"을 추가 -->
   <div id="notices">
-    <div class="notice" data-date="2026-12-25" data-from="32" data-to="32" data-type="all">
+    <div class="notice" data-date="2026-12-25" data-until="2026-12-27" data-from="32" data-to="32" data-type="all">
       <p class="notice-text">📢 12/25(금) 단어 32 + 위클리 32</p>
       <button type="button" class="notice-btn">이 범위 선택</button>
     </div>
@@ -203,11 +204,11 @@
   window.SITE_SUB = '단어 테스트';
   window.SITE_TITLE_FONT = '"Cafe24Ssurround"'; // 제목·부제목 글꼴 (카페24 써라운드)
 </script>
-<script src="words.js?v=20261226a"></script>
-<script src="app.js?v=20261226a"></script>
-<script src="review-image.js?v=20261226a"></script>
-<script src="profile.js?v=20261226a"></script>
-<script src="quick.js?v=20261226a"></script>
-<script src="update.js?v=20261226a"></script>
+<script src="words.js?v=20261226b"></script>
+<script src="app.js?v=20261226b"></script>
+<script src="review-image.js?v=20261226b"></script>
+<script src="profile.js?v=20261226b"></script>
+<script src="quick.js?v=20261226b"></script>
+<script src="update.js?v=20261226b"></script>
 </body>
 </html>
