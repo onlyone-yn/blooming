@@ -518,8 +518,11 @@ function showNotices() {
     const [y, m, d] = (n.dataset.date || '').split('-').map(Number);
     const old = until[0] ? today > new Date(until[0], until[1] - 1, until[2])
       : y && Math.round((today - new Date(y, m - 1, d)) / 86400000) >= 2;
-    n.classList.toggle('expired', !!old);
-    if (!old && !n.classList.contains('hidden')) left++;
+    // data-show(처음 보이는 날)가 있으면 그 전에는 숨김
+    const sh = (n.dataset.show || '').split('-').map(Number);
+    const early = sh[0] && today < new Date(sh[0], sh[1] - 1, sh[2]);
+    n.classList.toggle('expired', !!(old || early));
+    if (!old && !early && !n.classList.contains('hidden')) left++;
   });
   box.classList.toggle('hidden', left === 0);
 }
