@@ -703,3 +703,5 @@ button, .flashcard, .qw { touch-action: manipulation; }
 .notice { padding: 5px 6px 5px 12px; border-radius: 12px; }
 .notice-btn { padding: 5px 10px; border-radius: 8px; line-height: 1.3; }
 #notices .notice + .notice { margin-top: 6px; }
+/* 버튼 없는 공지(인사·독해 과제): 버튼 있는 공지와 높이 맞춤 */
+.notice.no-btn { min-height: 40px; box-sizing: border-box; }
